@@ -41,27 +41,20 @@ paramset rppd r3_cmc
 
     localparam real kappa = 1.85;
     localparam real ps = 0.18e-6;
-    localparam real weff = w + corner_res.dw_par_rppd;
-    localparam real leff = (b + 1) * l + (2 / kappa * weff + ps) * b;
     localparam real lhead = 0.86e-6;
     localparam real rzspec = 35e-6;
     localparam real cax = 90e-18;
     localparam real cpx = 25e-18;
-    localparam real ax = 175e-18 * (1 - 1 / (1.5 * leff * 1e6 + 1)) / cax;
     localparam real px = 115e-18 / cpx;
-    localparam real a0 = 0.5 * (leff + lhead) * w - (postsim > 0) * w * ax * 1e-6;
-    localparam real a = (a0 > 0) * a0;
-    localparam real p0 = leff + lhead + w - (postsim > 0) * px * 1e-6;
-    localparam real p = (p0 > 0) * p0;
     localparam real rqrc = 4.5e-6;
     localparam real rz = rzspec / w - (postsim > 0) * rqrc / w;
 
-    .l = leff;
-    .w = weff;
-    .a1 = a;
-    .a2 = a;
-    .p1 = p;
-    .p2 = p;
+    .l = (b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b;
+    .w = w + corner_res.dw_par_rppd;
+    .a1 = (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6 > 0) * (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6);
+    .a2 = (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6 > 0) * (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6);
+    .p1 = ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6 > 0) * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6);
+    .p2 = ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6 > 0) * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6);
     .c1 = 1;
     .c2 = 1;
     .trise = trise;
@@ -116,18 +109,11 @@ paramset rppd r3_cmc
 
     localparam real kappa = 1.85;
     localparam real ps = 0.18e-6;
-    localparam real weff = w + corner_res.dw_par_rppd;
-    localparam real leff = (b + 1) * l + (2 / kappa * weff + ps) * b;
     localparam real lhead = 0.86e-6;
     localparam real rzspec = 35e-6;
     localparam real cax = 90e-18;
     localparam real cpx = 25e-18;
-    localparam real ax = 175e-18 * (1 - 1 / (1.5 * leff * 1e6 + 1)) / cax;
     localparam real px = 115e-18 / cpx;
-    localparam real a0 = 0.5 * (leff + lhead) * w - (postsim > 0) * w * ax * 1e-6;
-    localparam real a = (a0 > 0) * a0;
-    localparam real p0 = leff + lhead + w - (postsim > 0) * px * 1e-6;
-    localparam real p = (p0 > 0) * p0;
     localparam real rqrc = 4.5e-6;
     localparam real rz = rzspec / w - (postsim > 0) * rqrc / w;
 
@@ -138,12 +124,12 @@ paramset rppd r3_cmc
     (* type = "instance" *)
     localparam real l_mm   = $rdist_normal(3, 0.0, 1.0, "instance");
 
-    .l = leff;
-    .w = weff;
-    .a1 = a;
-    .a2 = a;
-    .p1 = p;
-    .p2 = p;
+    .l = (b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b;
+    .w = w + corner_res.dw_par_rppd;
+    .a1 = (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6 > 0) * (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6);
+    .a2 = (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6 > 0) * (0.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead) * w - (postsim > 0) * w * (175e-18 * (1 - 1 / (1.5 * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b) * 1e6 + 1)) / cax) * 1e-6);
+    .p1 = ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6 > 0) * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6);
+    .p2 = ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6 > 0) * ((b + 1) * l + (2 / kappa * (w + corner_res.dw_par_rppd) + ps) * b + lhead + w - (postsim > 0) * px * 1e-6);
     .c1 = 1;
     .c2 = 1;
     .trise = trise;

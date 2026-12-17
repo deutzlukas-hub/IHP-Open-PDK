@@ -39,7 +39,6 @@ paramset rsil r3_cmc
 
     localparam real kappa = 1.85;
     localparam real ps = 0.18e-6;
-    localparam real weff = w + corner_res.dw_par_rsil;
     localparam real leff = l;
     localparam real rzspec = 4.5e-6;
     localparam real lhead = 0.86e-6;
@@ -56,7 +55,7 @@ paramset rsil r3_cmc
     localparam real rz = rzspec / w - (postsim > 0) * rqrc / w;
 
     .l = leff;
-    .w = weff;
+    .w = w + corner_res.dw_par_rsil;
     .a1 = a;
     .a2 = a;
     .p1 = p;
@@ -114,7 +113,6 @@ paramset rsil r3_cmc
 
     localparam real kappa = 1.85;
     localparam real ps = 0.18e-6;
-    localparam real weff = w + corner_res.dw_par_rsil;
     localparam real leff = l;
     localparam real rzspec = 4.5e-6;
     localparam real lhead = 0.86e-6;
@@ -138,7 +136,7 @@ paramset rsil r3_cmc
     localparam real l_mm   = $rdist_normal(3, 0.0, 1.0, "instance");
 
     .l = leff;
-    .w = weff;
+    .w = w + corner_res.dw_par_rsil;
     .a1 = a;
     .a2 = a;
     .p1 = p;
