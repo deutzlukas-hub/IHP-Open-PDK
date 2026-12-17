@@ -10,8 +10,8 @@ TARGETS = \
 	s_dc_seed \
 	s_ac_seed \
 	c_sweep \
-	c_reseed
-
+	c_reseed \
+	c_osdi
 
 PLUGINS = $(TARGETS:%=$(TARGET_DIR)/%.so)
 
@@ -29,9 +29,12 @@ $(TARGETS): %: $(TARGET_DIR)/%.so
 $(TARGET_DIR)/%.o: %.cc | $(TARGET_DIR)
 	${CXX} $(GNUCAP_CPPFLAGS) $(CPPFLAGS) -shared -fPIC ${GNUCAP_CXXFLAGS} ${CXXFLAGS} $< -o $@ -c
 
+$(TARGET_DIR)/c_osdi.o: osdi_0_5.h
+$(TARGET_DIR)/c_osdi.so: LDLIBS += -ldl
+
 # Link object to shared library
 $(TARGET_DIR)/%.so: $(TARGET_DIR)/%.o
-	${CXX} -shared ${GNUCAP_LDFLAGS} ${LDFLAGS} $< -o $@
+	${CXX} -shared ${GNUCAP_LDFLAGS} ${LDFLAGS} $< $(LDLIBS) -o $@
 
 # Clean plugins
 clean:

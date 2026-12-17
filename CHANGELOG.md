@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - SRAM: add timescale in `64x16` ([#1104](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1104))
 
 #### Tools / Infrastructure
+- SG13G2 Gnucap: add the `load_osdi` plugin for OSDI 0.4 and 0.5 models.
 - Regression test for `sprintf` utility function ([#1120](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1120))
 - gnucap: statistics reporting ([#998](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/998))
 - SG13G2 Gnucap: align antenna, isolbox, and ESD diode paramsets with the
