@@ -1,0 +1,27 @@
+//******************************************************************************
+//
+// Copyright 2026 IHP PDK Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//    https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+//******************************************************************************
+
+// TODO: Fold osdi corner modules back into the corresponding corner file once Gnucap
+// can resolve cross-references to compiled corner modules. Gnucap can then
+// load the compiled corners, and a preprocessor guard can make this reference
+// module visible only to OpenVAF.
+(* desc = "Reference corner module with typical capacitor defaults" *)
+module corner_cap;
+    localparam real cap_carea = 1.5E-3; // F/m^2
+    localparam real cap_cpara = 1.0;
+endmodule

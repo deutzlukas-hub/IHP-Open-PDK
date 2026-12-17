@@ -22,7 +22,11 @@
 // Adapted from ngspice/models/sg13g2_svaricaphv_mod*.lib
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerSVARICAPHV_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
 
 `include "mosvar.va"
 
@@ -113,8 +117,8 @@ paramset sg13g2_hv_svaricap_psp mosvar;
     (* desc = "Enable device mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
 
-    localparam real dl = $rdist_normal(1, 0.0, 3.0e-9, "instance");
-    localparam real dw = $rdist_normal(2, 0.0, 3.0e-9, "instance");
+    (* type = "instance" *) localparam real dl = $rdist_normal(1, 0.0, 3.0e-9, "instance");
+    (* type = "instance" *) localparam real dw = $rdist_normal(2, 0.0, 3.0e-9, "instance");
 
     .L = l + dl;
     .W = w + dw;

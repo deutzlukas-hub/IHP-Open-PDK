@@ -24,7 +24,11 @@
 // variants.
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerCAP_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
 
 `include "../spice/sp_capacitor.va"
 `include "cap_cmomi.va"

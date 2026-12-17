@@ -24,7 +24,12 @@
 // low-voltage MOS RF device variants.
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerMOSlv_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
+
 `include "psp103_nqs.va"
 
 `include "sg13g2_moslv_rf_nmos.va"

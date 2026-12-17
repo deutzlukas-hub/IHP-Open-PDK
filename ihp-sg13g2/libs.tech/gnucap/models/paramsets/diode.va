@@ -16,11 +16,17 @@
 //
 // #######################################################################
 
-// compiler directive don't generate generic module
-// `pragma modelgen nogen-module
+`ifdef __OPENVAF__
+`include "../spice/sp_diode.va"
+`include "../spice/sp_bjt.va"
+`include "../corners/cornerDIO_osdi.va"
 
 `include "diode_dantenna.va"
 `include "diode_dpantenna.va"
 `include "diode_isolbox_ddnwpsub.va"
 `include "diode_isolbox_dpwdnw.va"
+`include "diode_esd.va"
+`include "diode_dubsw.va"
+`include "sg13g2_dschottky_nbl1.va"
+`endif
 

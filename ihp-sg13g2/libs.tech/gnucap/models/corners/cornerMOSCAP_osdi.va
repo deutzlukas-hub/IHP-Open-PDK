@@ -1,0 +1,57 @@
+//******************************************************************************
+//
+// Copyright 2026 IHP PDK Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//    https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+//******************************************************************************
+
+(* desc = "Reference corner module with typical MOS capacitor defaults" *)
+module corner_moscap;
+    // nmos
+    localparam real sg13g2_moscap_n_vfbo    = 1.0;
+    localparam real sg13g2_moscap_n_ctl     = 1.2080;
+    localparam real sg13g2_moscap_n_rsw1    = 0.7200;
+    localparam real sg13g2_moscap_n_muew    = 0.8500;
+    localparam real sg13g2_moscap_n_dphibo  = 0.9915;
+    localparam real sg13g2_moscap_n_dphibl  = 0.9693;
+    localparam real sg13g2_moscap_n_dphibw  = 0.9749;
+    localparam real sg13g2_moscap_n_dphiblw = 0.9754;
+    localparam real sg13g2_moscap_n_themuo  = 0.8757;
+    localparam real sg13g2_moscap_n_thesatl = 0.7850;
+    localparam real sg13g2_moscap_n_thesatw = 1.5000;
+    localparam real sg13g2_moscap_n_thesatlw= 0.6127;
+    localparam real sg13g2_moscap_n_toxo    = 1.0000;
+    localparam real sg13g2_moscap_n_toxovo  = 1.0000;
+    localparam real sg13g2_moscap_n_cjorbot = 1.0000;
+    localparam real sg13g2_moscap_n_cjorsti = 1.0000;
+    localparam real sg13g2_moscap_n_cjorgat = 1.0000;
+    // pmos
+    localparam real sg13g2_moscap_p_vfbo    = 1.0;
+    localparam real sg13g2_moscap_p_ctl     = 1.9570;
+    localparam real sg13g2_moscap_p_rsw1    = 0.7720;
+    localparam real sg13g2_moscap_p_muew    = 1.0520;
+    localparam real sg13g2_moscap_p_dphibo  = 0.9050;
+    localparam real sg13g2_moscap_p_dphibl  = 0.8550;
+    localparam real sg13g2_moscap_p_dphibw  = -1.5800;
+    localparam real sg13g2_moscap_p_dphiblw = 1.0000;
+    localparam real sg13g2_moscap_p_themuo  = 0.9580;
+    localparam real sg13g2_moscap_p_thesatl = 0.5510;
+    localparam real sg13g2_moscap_p_thesatw = 1.0800;
+    localparam real sg13g2_moscap_p_thesatlw= 1.0000;
+    localparam real sg13g2_moscap_p_toxo    = 1.0000;
+    localparam real sg13g2_moscap_p_toxovo  = 1.0000;
+    localparam real sg13g2_moscap_p_cjorbot = 1.0000;
+    localparam real sg13g2_moscap_p_cjorsti = 1.0000;
+    localparam real sg13g2_moscap_p_cjorgat = 1.0000;
+endmodule

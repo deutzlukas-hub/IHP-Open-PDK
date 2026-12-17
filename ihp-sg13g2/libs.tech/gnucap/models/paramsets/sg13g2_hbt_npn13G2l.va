@@ -36,12 +36,16 @@ paramset npn13G2l_NX_vbic vbic13_4t;
     parameter integer sw_nqs = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real m = 1.0 from (0:inf); // TODO: revisit once #1454 is resolved
 
+    (* type = "instance" *)
     localparam real Nx_scale = 0.25 * Nx;
+    (* type = "instance" *)
     localparam real inv_Nx_scale = 1.0 / Nx_scale;
+    (* type = "instance" *)
     localparam real El_norm = El / 2.5;
+    (* type = "instance" *)
     localparam real inv_El_norm = 1.0 / El_norm;
 
     .trise = dtemp;
@@ -146,14 +150,19 @@ paramset npn13G2l_NX_vbic vbic13_4t;
     parameter integer sw_nqs = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real m = 1.0 from (0:inf);
 
+    (* type = "instance" *)
     localparam real Nx_scale = 0.25 * Nx;
+    (* type = "instance" *)
     localparam real inv_Nx_scale = 1.0 / Nx_scale;
+    (* type = "instance" *)
     localparam real El_norm = El / 2.5;
+    (* type = "instance" *)
     localparam real inv_El_norm = 1.0 / El_norm;
     // local mismatch parameters
+    (* type = "instance" *)
     localparam real mm_scale = 1.0 / sqrt(m * Nx);
     (* type = "instance" *) localparam real cje_fac_mm  = $rdist_normal(1, 1.0, 0.017 * mm_scale, "instance");
     (* type = "instance" *) localparam real cjc_fac_mm  = $rdist_normal(2, 1.0, 0.010 * mm_scale, "instance");

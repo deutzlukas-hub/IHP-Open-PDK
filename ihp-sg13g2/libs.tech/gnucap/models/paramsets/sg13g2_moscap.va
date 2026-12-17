@@ -23,7 +23,11 @@
 // PSP103VA compact model and the paramsets for MOSCAP NMOS and PMOS variants.
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerMOSCAP_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
 `include "psp103.va"
 
 `include "sg13g2_moscap_nmos.va"

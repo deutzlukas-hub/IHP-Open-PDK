@@ -24,7 +24,12 @@
 // high-voltage MOS RF device variants.
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerMOShv_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
+
 `include "psp103_nqs.va"
 
 `include "sg13g2_moshv_rf_nmos.va"

@@ -23,7 +23,11 @@
 // VBIC model and the paramsets for different HBT device variants.
 //******************************************************************************
 
+`ifdef __OPENVAF__
+`include "../corners/cornerHBT_osdi.va"
+`elsif __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
 `include "vbic_1p3.va"
 
 `include "sg13g2_hbt_npn13G2.va"
