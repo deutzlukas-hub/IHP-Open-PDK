@@ -23,8 +23,8 @@
 //******************************************************************************
 
 (* desc = "dantenna diode paramset: area-contribution" *)
-paramset darea sp_diode
-    (* desc = "Area scale factor" *)
+paramset darea sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
 
     .level = 3;
@@ -51,8 +51,8 @@ paramset darea sp_diode
 endparamset
 
 (* desc = "dantenna diode paramset: perimeter-contribution" *)
-paramset dperim sp_diode
-    (* desc = "Area scale factor" *)
+paramset dperim sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
 
     .level = 3;
@@ -74,8 +74,8 @@ paramset dperim sp_diode
 endparamset
 
 (* desc = "dantenna diode paramset: corner-contribution" *)
-paramset dcorner sp_diode
-    (* desc = "Area scale factor" *)
+paramset dcorner sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
 
     .level = 3;

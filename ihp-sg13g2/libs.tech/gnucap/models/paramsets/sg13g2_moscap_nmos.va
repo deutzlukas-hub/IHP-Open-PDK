@@ -23,28 +23,28 @@
 //******************************************************************************
 
 (* desc = "NMOS MOSCAP paramset without mismatch" *)
-paramset sg13g2_moscap_n_psp PSP103VA
-    (* desc = "Device width", units = "m" *)
+paramset sg13g2_moscap_n_psp PSP103VA;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 1.0u from [1u:30u];
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 1.0u from [1u:30u];
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real mult = 1.0 from (0:inf);
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
-    (* desc = "Number of fingers" *)
+    (* desc = "Number of fingers", type = "instance" *)
     parameter integer nf = 1 from [1:inf);
-    (* desc = "Enable pre-layout parasitic modelling" *)
+    (* desc = "Enable pre-layout parasitic modelling", type = "instance" *)
     parameter integer pre_layout = 1 from [0:1];
     (* desc = "Select psp103 RF/NQS model (not supported yet)" *)
     parameter integer rfmode = 0 from [0:0];
-    (* desc = "Source diffusion area", units = "m^2" *)
+    (* desc = "Source diffusion area", units = "m^2", type = "instance" *)
     parameter real as = 0.0;
-    (* desc = "Drain diffusion area", units = "m^2" *)
+    (* desc = "Drain diffusion area", units = "m^2", type = "instance" *)
     parameter real ad = 0.0;
-    (* desc = "Source diffusion perimeter", units = "m" *)
+    (* desc = "Source diffusion perimeter", units = "m", type = "instance" *)
     parameter real ps = 0.0;
-    (* desc = "Drain diffusion perimeter", units = "m" *)
+    (* desc = "Drain diffusion perimeter", units = "m", type = "instance" *)
     parameter real pd = 0.0;
 
     .LEVEL = 103.8;
@@ -432,38 +432,38 @@ paramset sg13g2_moscap_n_psp PSP103VA
 endparamset
 
 (* desc = "NMOS MOSCAP paramset with mismatch" *)
-paramset sg13g2_moscap_n_psp PSP103VA
-    (* desc = "Device width", units = "m" *)
+paramset sg13g2_moscap_n_psp PSP103VA;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 1.0u from [1u:30u];
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 1.0u from [1u:30u];
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real mult = 1.0 from (0:inf);
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
-    (* desc = "Number of fingers" *)
+    (* desc = "Number of fingers", type = "instance" *)
     parameter integer nf = 1 from [1:inf);
-    (* desc = "Enable pre-layout parasitic modelling" *)
+    (* desc = "Enable pre-layout parasitic modelling", type = "instance" *)
     parameter integer pre_layout = 1 from [0:1];
     (* desc = "Select psp103 RF/NQS model (not supported yet)" *)
     parameter integer rfmode = 0 from [0:0];
-    (* desc = "Source diffusion area", units = "m^2" *)
+    (* desc = "Source diffusion area", units = "m^2", type = "instance" *)
     parameter real as = 0.0;
-    (* desc = "Drain diffusion area", units = "m^2" *)
+    (* desc = "Drain diffusion area", units = "m^2", type = "instance" *)
     parameter real ad = 0.0;
-    (* desc = "Source diffusion perimeter", units = "m" *)
+    (* desc = "Source diffusion perimeter", units = "m", type = "instance" *)
     parameter real ps = 0.0;
-    (* desc = "Drain diffusion perimeter", units = "m" *)
+    (* desc = "Drain diffusion perimeter", units = "m", type = "instance" *)
     parameter real pd = 0.0;
 
     // local mismatch parameters
     localparam real mm_scale = sqrt(mult * l * w * 1.0e12);
     localparam real delvto_sig = 0.0039 / mm_scale;
     localparam real factuo_sig = 0.0050 / mm_scale;
-    localparam real mm_w = $rdist_normal(1, 0, 4e-9, "instance");
-    localparam real mm_l = $rdist_normal(2, 0, 2e-9, "instance");
-    localparam real mm_delvto = $rdist_normal(3, 0, delvto_sig, "instance");
-    localparam real mm_factuo = $rdist_normal(4, 0, factuo_sig, "instance");
+    (* type = "instance" *) localparam real mm_w = $rdist_normal(1, 0, 4e-9, "instance");
+    (* type = "instance" *) localparam real mm_l = $rdist_normal(2, 0, 2e-9, "instance");
+    (* type = "instance" *) localparam real mm_delvto = $rdist_normal(3, 0, delvto_sig, "instance");
+    (* type = "instance" *) localparam real mm_factuo = $rdist_normal(4, 0, factuo_sig, "instance");
 
     .LEVEL = 103.8;
     .TYPE = 1;

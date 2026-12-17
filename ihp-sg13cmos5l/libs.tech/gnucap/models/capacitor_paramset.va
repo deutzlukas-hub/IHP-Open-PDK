@@ -44,7 +44,9 @@
 // numerically identical again for Nlay <= 4. Either way the include path is
 // right by construction, not because a test would catch it being wrong.
 
+`ifdef __VAMS_GNUCAP__
 `pragma modelgen nogen-module
+`endif
 `include "cap_cmomi.va"
 `include "cap_cmomf.va"
 
@@ -75,13 +77,13 @@
 // Terminals PLUS, MINUS, SUB are inherited from the module; tie SUB to ground
 // for the classic 2-terminal use (the ngspice wrapper subckt and the gnucap
 // testbench both do this).
-paramset cmomi cap_cmomi
-    parameter real    w        = 5e-6 from (0.0:inf);
-    parameter real    l        = 5e-6 from (0.0:inf);
-    parameter integer mmin     = 1    from [1:4];
-    parameter integer mmax     = 4    from [1:4];
-    parameter integer feed     = 2    from [0:2];
-    parameter integer subblock = 0    from [0:1];
+paramset cmomi cap_cmomi;
+    (* type = "instance" *) parameter real    w        = 5e-6 from (0.0:inf);
+    (* type = "instance" *) parameter real    l        = 5e-6 from (0.0:inf);
+    (* type = "instance" *) parameter integer mmin     = 1    from [1:4];
+    (* type = "instance" *) parameter integer mmax     = 4    from [1:4];
+    (* type = "instance" *) parameter integer feed     = 2    from [0:2];
+    (* type = "instance" *) parameter integer subblock = 0    from [0:1];
     parameter integer mm_ok    = 0    from [0:0];
     .w        = w;
     .l        = l;
@@ -109,12 +111,12 @@ endparamset
 // mm_ok is declared from [0:0] and left unmapped for the same reason as cmomi:
 // the device has no characterised mismatch spread yet, so the selector reserves
 // the mm_ok = 1 overload slot without promising anything.
-paramset cmomf cap_cmomf
-    parameter real    w        = 5e-6 from (0.0:inf);
-    parameter real    l        = 5e-6 from (0.0:inf);
-    parameter integer mmin     = 1    from [1:4];
-    parameter integer mmax     = 4    from [1:4];
-    parameter integer subblock = 0    from [0:1];
+paramset cmomf cap_cmomf;
+    (* type = "instance" *) parameter real    w        = 5e-6 from (0.0:inf);
+    (* type = "instance" *) parameter real    l        = 5e-6 from (0.0:inf);
+    (* type = "instance" *) parameter integer mmin     = 1    from [1:4];
+    (* type = "instance" *) parameter integer mmax     = 4    from [1:4];
+    (* type = "instance" *) parameter integer subblock = 0    from [0:1];
     parameter integer mm_ok    = 0    from [0:0];
     .w        = w;
     .l        = l;

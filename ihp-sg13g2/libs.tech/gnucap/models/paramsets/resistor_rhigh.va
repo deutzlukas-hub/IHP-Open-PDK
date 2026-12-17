@@ -23,20 +23,20 @@
 //******************************************************************************
 
 (* desc = "rhigh resistor paramset without mismatch" *)
-paramset rhigh r3_cmc
-    (* desc = "Device width", units = "m" *)
+paramset rhigh r3_cmc;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 0.5e-6 from [0.5e-6:10e-6);
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 0.96e-6 from [0.96e-6:10e-6);
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
-    (* desc = "Number of poly segments in series" *)
+    (* desc = "Number of poly segments in series", type = "instance" *)
     parameter integer b = 0 from [0:inf);
-    (* desc = "Local temperature offset from ambient (before self-heating)", units = "degC" *)
+    (* desc = "Local temperature offset from ambient (before self-heating)", units = "degC", type = "instance" *)
     parameter real trise = 0;
-    (* desc = "Switch to include self-heating: 0=no and 1=yes" *)
+    (* desc = "Switch to include self-heating: 0=no and 1=yes", type = "instance" *)
     parameter integer sw_et = 0 from [0:1];
-    (* desc = "Post-layout parasitic extraction flag" *)
+    (* desc = "Post-layout parasitic extraction flag", type = "instance" *)
     parameter integer postsim = 0 from [0:1];
 
     localparam real kappa = 1.85;
@@ -93,20 +93,20 @@ paramset rhigh r3_cmc
 endparamset
 
 (* desc = "rhigh resistor paramset with mismatch" *)
-paramset rhigh r3_cmc
-    (* desc = "Device width", units = "m" *)
+paramset rhigh r3_cmc;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 0.5e-6 from [0.5e-6:10e-6);
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 0.96e-6 from [0.96e-6:10e-6);
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
-    (* desc = "Number of poly segments in series" *)
+    (* desc = "Number of poly segments in series", type = "instance" *)
     parameter integer b = 0 from [0:inf);
-    (* desc = "Local temperature offset from ambient (before self-heating)", units = "degC" *)
+    (* desc = "Local temperature offset from ambient (before self-heating)", units = "degC", type = "instance" *)
     parameter real trise = 0;
-    (* desc = "Switch to include self-heating: 0=no and 1=yes" *)
+    (* desc = "Switch to include self-heating: 0=no and 1=yes", type = "instance" *)
     parameter integer sw_et = 0 from [0:1];
-    (* desc = "Post-layout parasitic extraction flag" *)
+    (* desc = "Post-layout parasitic extraction flag", type = "instance" *)
     parameter integer postsim = 0 from [0:1];
 
     localparam real kappa = 1.85;

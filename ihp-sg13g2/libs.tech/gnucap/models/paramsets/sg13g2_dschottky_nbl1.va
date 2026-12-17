@@ -22,8 +22,8 @@
 //******************************************************************************
 
 (* desc = "Schottky substrate PNP diode" *)
-paramset mod1_pnp bjt
-    (* desc = "Area scaling factor" *)
+paramset mod1_pnp sp_bjt;
+    (* desc = "Area scaling factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
 
     .type = -1;
@@ -42,10 +42,10 @@ paramset mod1_pnp bjt
 endparamset
 
 (* desc = "Schottky main diode" *)
-paramset dmain_mod sp_diode
-    (* desc = "Area scaling factor" *)
+paramset dmain_mod sp_diode;
+    (* desc = "Area scaling factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
-    (* desc = "Junction perimeter", units = "m" *)
+    (* desc = "Junction perimeter", units = "m", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;
@@ -70,10 +70,10 @@ paramset dmain_mod sp_diode
 endparamset
 
 (* desc = "Schottky reverse diode" *)
-paramset drev_mod sp_diode
-    (* desc = "Area scaling factor" *)
+paramset drev_mod sp_diode;
+    (* desc = "Area scaling factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
-    (* desc = "Junction perimeter", units = "m" *)
+    (* desc = "Junction perimeter", units = "m", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;
@@ -90,10 +90,10 @@ paramset drev_mod sp_diode
 endparamset
 
 (* desc = "Schottky substrate diode" *)
-paramset dsub_mod sp_diode
-    (* desc = "Area scaling factor" *)
+paramset dsub_mod sp_diode;
+    (* desc = "Area scaling factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
-    (* desc = "Junction perimeter", units = "m" *)
+    (* desc = "Junction perimeter", units = "m", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;

@@ -150,7 +150,7 @@ Separate these groups with blank lines.
 
 ```verilog
 (* desc = "cmim_core capacitor paramset, without mismatch" *)
-paramset cmim_core sp_capacitor
+paramset cmim_core sp_capacitor;
     (* desc = "Device length", units = "m" *)
     parameter real l = 7.0u;
     (* desc = "Device width",  units = "m" *)
@@ -343,7 +343,7 @@ Then use these values in model parameter assignments.
 
 ```verilog
 // with mismatch
-paramset npn13G2_NX_vbic vbic13_4t
+paramset npn13G2_NX_vbic vbic13_4t;
     parameter integer mm_ok = 1 from [1:1];
     parameter integer Nx = 1 from [1:10];
     parameter real dtemp = 0.0;

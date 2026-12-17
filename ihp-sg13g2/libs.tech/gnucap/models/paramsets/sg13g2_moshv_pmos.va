@@ -23,30 +23,30 @@
 //******************************************************************************
 
 (* desc="sg13g2 High-Voltage PMOS paramset" *)
-paramset sg13g2_hv_pmos_psp PSP103VA
-    (* desc = "Device width", units = "m" *)
+paramset sg13g2_hv_pmos_psp PSP103VA;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 0.35u from (0:inf);
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 0.40u from (0:inf);
-    (* desc = "Number of fingers" *)
+    (* desc = "Number of fingers", type = "instance" *)
     parameter integer ng = 1 from [1:inf);
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real m = 1.0 from (0:inf);
-    (* desc = "Source diffusion area", units = "m^2" *)
+    (* desc = "Source diffusion area", units = "m^2", type = "instance" *)
     parameter real as = 0.0 from [0:inf);
-    (* desc = "Drain diffusion area", units = "m^2" *)
+    (* desc = "Drain diffusion area", units = "m^2", type = "instance" *)
     parameter real ad = 0.0 from [0:inf);
-    (* desc = "Source diffusion perimeter", units = "m" *)
+    (* desc = "Source diffusion perimeter", units = "m", type = "instance" *)
     parameter real ps = 0.0 from [0:inf);
-    (* desc = "Drain diffusion perimeter", units = "m" *)
+    (* desc = "Drain diffusion perimeter", units = "m", type = "instance" *)
     parameter real pd = 0.0 from [0:inf);
-    (* desc = "Temperature offset w.r.t. ambient temperature" *)
+    (* desc = "Temperature offset w.r.t. ambient temperature", type = "instance" *)
     parameter real trise = 0.0;
-    (* desc = "Threshold voltage offset" *)
+    (* desc = "Threshold voltage offset", type = "instance" *)
     parameter real delvto = 0.0;
-    (* desc = "Mobility scaling factor" *)
+    (* desc = "Mobility scaling factor", type = "instance" *)
     parameter real factuo = 1.0 from (0:inf);
-    (* desc = "Enable pre-layout parasitic modelling" *)
+    (* desc = "Enable pre-layout parasitic modelling", type = "instance" *)
     parameter integer pre_layout = 1 from [0:1];
     (* desc = "Select the PSP103 RF/NQS model" *)
     parameter integer rfmode = 0 from [0:0];

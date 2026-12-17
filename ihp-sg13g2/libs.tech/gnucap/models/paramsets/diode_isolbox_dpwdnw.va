@@ -24,10 +24,10 @@
 
 
 (* desc = "isolbox p-well/deep-nwell inner diode" *)
-paramset dinner_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dinner_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 3;
@@ -49,10 +49,10 @@ paramset dinner_mod sp_diode
 endparamset
 
 (* desc = "isolbox p-well/deep-nwell sidewall diode" *)
-paramset dinneredge_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dinneredge_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 3;
@@ -79,10 +79,10 @@ paramset dinneredge_mod sp_diode
 endparamset
 
 (* desc = "isolbox p-well/deep-nwell low-field reverse diode" *)
-paramset dinrevl_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dinrevl_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;
@@ -98,10 +98,10 @@ paramset dinrevl_mod sp_diode
 endparamset
 
 (* desc = "isolbox p-well/deep-nwell reverse sidewall diode" *)
-paramset dinrevlside_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dinrevlside_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;
@@ -117,10 +117,10 @@ paramset dinrevlside_mod sp_diode
 endparamset
 
 (* desc = "isolbox p-well/deep-nwell high-field reverse diode" *)
-paramset dinrevh_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dinrevh_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;
@@ -136,10 +136,10 @@ paramset dinrevh_mod sp_diode
 endparamset
 
 (* desc = "isolbox p-well/deep-nwell area capacitance diode" *)
-paramset dincaparea_mod sp_diode
-    (* desc = "Area scale factor" *)
+paramset dincaparea_mod sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from [0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;

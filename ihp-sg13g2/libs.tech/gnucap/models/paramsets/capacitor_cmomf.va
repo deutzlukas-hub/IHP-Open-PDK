@@ -42,16 +42,16 @@
 //******************************************************************************
 
 (* desc = "cmomf cap_cmomf behavioural paramset, without mismatch" *)
-paramset cmomf cap_cmomf
-    (* desc = "Device width", units = "m" *)
+paramset cmomf cap_cmomf;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 5e-6 from (0:inf);
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 5e-6 from (0:inf);
-    (* desc = "Minimum number of metal segments" *)
+    (* desc = "Minimum number of metal segments", type = "instance" *)
     parameter integer mmin = 1 from [1:5];
-    (* desc = "Maximum number of metal segments" *)
+    (* desc = "Maximum number of metal segments", type = "instance" *)
     parameter integer mmax = 5 from [1:5];
-    (* desc = "Sub-block selector (0 or 1)" *)
+    (* desc = "Sub-block selector (0 or 1)", type = "instance" *)
     parameter integer subblock = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];

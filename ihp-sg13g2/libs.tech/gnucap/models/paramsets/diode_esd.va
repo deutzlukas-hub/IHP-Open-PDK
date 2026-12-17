@@ -23,12 +23,12 @@
 //******************************************************************************
 
 (* desc = "sg13g2 ESD PAD-VDD clamp diode" *)
-paramset diodevdd sp_diode
-    (* desc = "Area scale factor" *)
+paramset diodevdd sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1.0 from (0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0.0 from [0:inf);
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real m = 1.0 from (0:inf);
 
     .level = 1;
@@ -51,12 +51,12 @@ paramset diodevdd sp_diode
 endparamset
 
 (* desc = "sg13g2 ESD VSS-PAD clamp diode" *)
-paramset diodevss sp_diode
-    (* desc = "Area scale factor" *)
+paramset diodevss sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1.0 from (0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0.0 from [0:inf);
-    (* desc = "Instance multiplicity" *)
+    (* desc = "Instance multiplicity", type = "instance" *)
     parameter real m = 1.0 from (0:inf);
 
     .level = 1;
@@ -79,10 +79,10 @@ paramset diodevss sp_diode
 endparamset
 
 (* desc = "sg13g2 ESD substrate clamp diode, 2 kV" *)
-paramset dsub_2kv sp_diode
-    (* desc = "Area scale factor" *)
+paramset dsub_2kv sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1.0 from (0:1e99);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0.0 from [0:1e99);
 
     .level = 1;
@@ -102,10 +102,10 @@ paramset dsub_2kv sp_diode
 endparamset
 
 (* desc = "sg13g2 ESD substrate clamp diode 4 kV" *)
-paramset dsub_4kv sp_diode
-    (* desc = "Area scale factor" *)
+paramset dsub_4kv sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1.0 from (0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0.0 from [0:inf);
 
     .level = 1;

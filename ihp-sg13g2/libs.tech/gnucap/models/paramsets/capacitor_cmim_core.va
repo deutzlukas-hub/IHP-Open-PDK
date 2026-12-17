@@ -27,10 +27,10 @@
 //******************************************************************************
 
 (* desc = "cmim_core capacitor paramset, without mismatch" *)
-paramset cmim_core sp_capacitor
-    (* desc = "Device length", units = "m" *)
+paramset cmim_core sp_capacitor;
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 7.0u;
-    (* desc = "Device width", units = "m" *)
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 7.0u;
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
@@ -46,13 +46,14 @@ paramset cmim_core sp_capacitor
 endparamset
 
 (* desc = "cmim_core sp_capacitor paramset, with mismatch" *)
-paramset cmim_core sp_capacitor
-    (* desc = "Device length", units = "m" *)
+paramset cmim_core sp_capacitor;
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 7.0u;
-    (* desc = "Device width", units = "m" *)
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 7.0u;
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
+    (* type = "instance" *)
     localparam real area_um = sqrt(l * w * 1e12);
     (* type = "instance" *)
     localparam real cap_carea_mm = $rdist_normal(1, 1, 0.01, "instance");

@@ -27,12 +27,12 @@
 `include "mosvar.va"
 
 (* desc="SG13G2 High-Voltage MOS SVaricap paramset without mismatch" *)
-paramset sg13g2_hv_svaricap_psp mosvar
-    (* desc = "Channel length", units = "m" *)
+paramset sg13g2_hv_svaricap_psp mosvar;
+    (* desc = "Channel length", units = "m", type = "instance" *)
     parameter real l = 600n from [300n:800n];
-    (* desc = "Channel width", units = "m" *)
+    (* desc = "Channel width", units = "m", type = "instance" *)
     parameter real w = 3.74u from [3.74u:9.74u];
-    (* desc = "Temperature offset relative to ambient", units = "K" *)
+    (* desc = "Temperature offset relative to ambient", units = "K", type = "instance" *)
     parameter real dta = 0.0;
     (* desc = "Enable device mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
@@ -103,12 +103,12 @@ paramset sg13g2_hv_svaricap_psp mosvar
 endparamset
 
 (* desc="SG13G2 High-Voltage MOS SVaricap paramset with mismatch" *)
-paramset sg13g2_hv_svaricap_psp mosvar
-    (* desc = "Channel length", units = "m" *)
+paramset sg13g2_hv_svaricap_psp mosvar;
+    (* desc = "Channel length", units = "m", type = "instance" *)
     parameter real l = 600n from [300n:800n];
-    (* desc = "Channel width", units = "m" *)
+    (* desc = "Channel width", units = "m", type = "instance" *)
     parameter real w = 3.74u from [3.74u:9.74u];
-    (* desc = "Temperature offset relative to ambient", units = "K" *)
+    (* desc = "Temperature offset relative to ambient", units = "K", type = "instance" *)
     parameter real dta = 0.0;
     (* desc = "Enable device mismatch" *)
     parameter integer mm_ok = 1 from [1:1];

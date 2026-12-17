@@ -41,18 +41,18 @@
 //******************************************************************************
 
 (* desc = "cmomi cap_cmomi behavioural paramset, without mismatch" *)
-paramset cmomi cap_cmomi
-    (* desc = "Device width", units = "m" *)
+paramset cmomi cap_cmomi;
+    (* desc = "Device width", units = "m", type = "instance" *)
     parameter real w = 5e-6 from (0:inf);
-    (* desc = "Device length", units = "m" *)
+    (* desc = "Device length", units = "m", type = "instance" *)
     parameter real l = 5e-6 from (0:inf);
-    (* desc = "Minimum number of metal segments" *)
+    (* desc = "Minimum number of metal segments", type = "instance" *)
     parameter integer mmin = 1 from [1:8];
-    (* desc = "Maximum number of metal segments" *)
+    (* desc = "Maximum number of metal segments", type = "instance" *)
     parameter integer mmax = 5 from [1:8];
-    (* desc = "Feeding topology selector (0..2)" *)
+    (* desc = "Feeding topology selector (0..2)", type = "instance" *)
     parameter integer feed = 2 from [0:2];
-    (* desc = "Sub-block selector (0 or 1)" *)
+    (* desc = "Sub-block selector (0 or 1)", type = "instance" *)
     parameter integer subblock = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];

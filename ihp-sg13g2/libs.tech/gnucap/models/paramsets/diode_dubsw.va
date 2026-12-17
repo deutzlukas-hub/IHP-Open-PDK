@@ -17,10 +17,10 @@
 //******************************************************************************
 
 (* desc = "SVaricap well-to-substrate diode paramset" *)
-paramset dsubw sp_diode
-    (* desc = "Area scale factor" *)
+paramset dsubw sp_diode;
+    (* desc = "Area scale factor", type = "instance" *)
     parameter real area = 1 from (0:inf);
-    (* desc = "Perimeter scale factor" *)
+    (* desc = "Perimeter scale factor", type = "instance" *)
     parameter real pj = 0 from [0:inf);
 
     .level = 1;

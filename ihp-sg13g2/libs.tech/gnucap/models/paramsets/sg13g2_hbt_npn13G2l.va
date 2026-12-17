@@ -23,16 +23,16 @@
 //******************************************************************************
 
 (* desc="npn13G2l vbic13_4t paramset, without mismatch" *)
-paramset npn13G2l_NX_vbic vbic13_4t
-    (* desc = "Number of emitter fingers" *)
+paramset npn13G2l_NX_vbic vbic13_4t;
+    (* desc = "Number of emitter fingers", type = "instance" *)
     parameter integer Nx = 1 from [1:4];
-    (* desc = "Emitter length", units = "um" *)
+    (* desc = "Emitter length", units = "um", type = "instance" *)
     parameter real El = 2.5 from [1:2.5];
-    (* desc = "Temperature offset w.r.t. ambient temperature" *)
+    (* desc = "Temperature offset w.r.t. ambient temperature", type = "instance" *)
     parameter real dtemp = 0.0;
-    (* desc = "Enable self-heating" *)
+    (* desc = "Enable self-heating", type = "instance" *)
     parameter real selft = 1.0;
-    (* desc = "Enable non-quasi-static model" *)
+    (* desc = "Enable non-quasi-static model", type = "instance" *)
     parameter integer sw_nqs = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 0 from [0:0];
@@ -133,16 +133,16 @@ paramset npn13G2l_NX_vbic vbic13_4t
 endparamset
 
 (* desc="npn13G2l vbic13_4t paramset, with mismatch" *)
-paramset npn13G2l_NX_vbic vbic13_4t
-    (* desc = "Number of emitter fingers" *)
+paramset npn13G2l_NX_vbic vbic13_4t;
+    (* desc = "Number of emitter fingers", type = "instance" *)
     parameter integer Nx = 1 from [1:4];
-    (* desc = "Emitter length", units = "um" *)
+    (* desc = "Emitter length", units = "um", type = "instance" *)
     parameter real El = 2.5 from [1:2.5];
-    (* desc = "Temperature offset w.r.t. ambient temperature" *)
+    (* desc = "Temperature offset w.r.t. ambient temperature", type = "instance" *)
     parameter real dtemp = 0.0;
-    (* desc = "Enable self-heating" *)
+    (* desc = "Enable self-heating", type = "instance" *)
     parameter real selft = 1.0;
-    (* desc = "Enable non-quasi-static model" *)
+    (* desc = "Enable non-quasi-static model", type = "instance" *)
     parameter integer sw_nqs = 0 from [0:1];
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
@@ -155,15 +155,15 @@ paramset npn13G2l_NX_vbic vbic13_4t
     localparam real inv_El_norm = 1.0 / El_norm;
     // local mismatch parameters
     localparam real mm_scale = 1.0 / sqrt(m * Nx);
-    localparam real cje_fac_mm  = $rdist_normal(1, 1.0, 0.017 * mm_scale, "instance");
-    localparam real cjc_fac_mm  = $rdist_normal(2, 1.0, 0.010 * mm_scale, "instance");
-    localparam real cjcp_fac_mm = $rdist_normal(3, 1.0, 0.028 * mm_scale, "instance");
-    localparam real is_fac_mm   = $rdist_normal(4, 1.0, 0.038 * mm_scale, "instance");
-    localparam real ibei_fac_mm = $rdist_normal(5, 1.0, 0.130 * mm_scale, "instance");
-    localparam real re_fac_mm   = $rdist_normal(6, 1.0, 0.055 * mm_scale, "instance");
-    localparam real rcx_fac_mm  = $rdist_normal(7, 1.0, 0.010 * mm_scale, "instance");
-    localparam real rbx_fac_mm  = $rdist_normal(8, 1.0, 0.010 * mm_scale, "instance");
-    localparam real tf_fac_mm   = $rdist_normal(9, 1.0, 0.010 * mm_scale, "instance");
+    (* type = "instance" *) localparam real cje_fac_mm  = $rdist_normal(1, 1.0, 0.017 * mm_scale, "instance");
+    (* type = "instance" *) localparam real cjc_fac_mm  = $rdist_normal(2, 1.0, 0.010 * mm_scale, "instance");
+    (* type = "instance" *) localparam real cjcp_fac_mm = $rdist_normal(3, 1.0, 0.028 * mm_scale, "instance");
+    (* type = "instance" *) localparam real is_fac_mm   = $rdist_normal(4, 1.0, 0.038 * mm_scale, "instance");
+    (* type = "instance" *) localparam real ibei_fac_mm = $rdist_normal(5, 1.0, 0.130 * mm_scale, "instance");
+    (* type = "instance" *) localparam real re_fac_mm   = $rdist_normal(6, 1.0, 0.055 * mm_scale, "instance");
+    (* type = "instance" *) localparam real rcx_fac_mm  = $rdist_normal(7, 1.0, 0.010 * mm_scale, "instance");
+    (* type = "instance" *) localparam real rbx_fac_mm  = $rdist_normal(8, 1.0, 0.010 * mm_scale, "instance");
+    (* type = "instance" *) localparam real tf_fac_mm   = $rdist_normal(9, 1.0, 0.010 * mm_scale, "instance");
 
     .trise = dtemp;
     .tnom = 27;

@@ -23,16 +23,16 @@
 //******************************************************************************
 
 (* desc="parasitic capacitor paramset" *)
-paramset cparasitic sp_capacitor
-    (* desc="Capacitance", units="F" *)
+paramset cparasitic sp_capacitor;
+    (* desc="Capacitance", units="F", type = "instance" *)
     parameter real c = 0.0;
-    (* desc="Device width", units="m" *)
+    (* desc="Device width", units="m", type = "instance" *)
     parameter real w = 0.0;
-    (* desc="Device length", units="m" *)
+    (* desc="Device length", units="m", type = "instance" *)
     parameter real l = 0.0;
-    (* desc="First order temp. coefficient" *)
+    (* desc="First order temp. coefficient", type = "instance" *)
     parameter real tc1 = 0.0;
-    (* desc="Second order temp. coefficient" *)
+    (* desc="Second order temp. coefficient", type = "instance" *)
     parameter real tc2 = 0.0;
     .capacitance = c * corner_cap.cap_cpara;
     .w = w;

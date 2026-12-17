@@ -26,12 +26,12 @@
 // the w and l parameters are defined but not used.
 // The value of R is calculated by schematic capture tool.
 (* desc = "PTAP parasitic resistor paramset" *)
-paramset ptap1 sp_resistor
-    (* desc = "Resistance", units = "Ohm" *)
+paramset ptap1 sp_resistor;
+    (* desc = "Resistance", units = "Ohm", type = "instance" *)
     parameter real R = 262.08;
-    (* desc = "Width", units = "m" *)
+    (* desc = "Width", units = "m", type = "instance" *)
     parameter real w = 0.78u;
-    (* desc = "Length", units = "m" *)
+    (* desc = "Length", units = "m", type = "instance" *)
     parameter real l = 0.78u;
 
     .resistance = R;
@@ -42,12 +42,12 @@ endparamset
 // The value of R is calculated by schematic capture tool.
 // Paramset for an n-type well tie-down resistor (ntap1).
 (* desc = "NTAP parasitic resistor paramset" *)
-paramset ntap1 sp_resistor
-    (* desc = "Resistance", units = "Ohm" *)
+paramset ntap1 sp_resistor;
+    (* desc = "Resistance", units = "Ohm", type = "instance" *)
     parameter real R = 262.08;
-    (* desc = "Width", units = "m" *)
+    (* desc = "Width", units = "m", type = "instance" *)
     parameter real w = 0.78u;
-    (* desc = "Length", units = "m" *)
+    (* desc = "Length", units = "m", type = "instance" *)
     parameter real l = 0.78u;
 
     .resistance = R;
@@ -58,12 +58,12 @@ endparamset
 // value is taken from extraction routine
 // Paramset for modeling parasitic resistances (Rparasitic).
 (* desc = "Parasitic resistor paramset" *)
-paramset Rparasitic sp_resistor
-    (* desc = "Resistance", units = "Ohm" *)
+paramset Rparasitic sp_resistor;
+    (* desc = "Resistance", units = "Ohm", type = "instance" *)
     parameter real R = 0;
-    (* desc = "First order temp. coefficient" *)
+    (* desc = "First order temp. coefficient", type = "instance" *)
     parameter real tc1 = 0.00353;
-    (* desc = "Second order temp. coefficient" *)
+    (* desc = "Second order temp. coefficient", type = "instance" *)
     parameter real tc2 = 0.0;
 
     .resistance = R * corner_res.res_rpara;
