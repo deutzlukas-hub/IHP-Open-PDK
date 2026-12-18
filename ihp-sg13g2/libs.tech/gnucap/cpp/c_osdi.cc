@@ -24,6 +24,7 @@
 /*--------------------------------------------------------------------------*/
 #include <io_trace.h>
 #include <io_.h>
+#include <io_dir.h>
 #include <md.h>
 #include <u_limit.h>
 #include <e_cardlist.h>
@@ -35,6 +36,7 @@
 #include <d_dot.h>
 #include <globals.h>
 #include <limits>
+#include <sys/stat.h>
 #include "osdi_0_5.h"
 /*--------------------------------------------------------------------------*/
 #if !defined(UNCONNECTED_NODES)
@@ -1768,8 +1770,8 @@ public:
   std::string help_text() const override {
     return
       "load_osdi command\n"
-      "Loads an OSDI library file and registers its devices\n"
-      "Syntax: load_osdi <path/to/file.osdi>\n";
+      "Loads an OSDI library or the .osdi libraries in a directory\n"
+      "Syntax: load_osdi <file.osdi|directory>\n";
   }
 private:
   //--------------------------------------------------------------------
@@ -1779,6 +1781,8 @@ private:
   //--------------------------------------------------------------------
   // load osdi files and register devices
   void load_or_unload(CS& cmd, CARD_LIST const* Scope);
+  void tach_dir(CS& cmd, std::string const& dirname, DIRECTORY const& dir,
+                CARD_LIST const* Scope, size_t here);
   void attach_file(CS& cmd, std::string const& file_name,
                    CARD_LIST const* Scope, int flags, size_t here);
   bool setup_osdi_file(CS& cmd, void* handle, std::string const& file_name);
@@ -1833,25 +1837,40 @@ void CMD_OSDI::load_or_unload(CS& cmd, CARD_LIST const* Scope)
         throw Exception_CS("can't find '" + short_file_name + "'", cmd);
       }
     }
-#if 0 // Deferred directory loading, following c_attach's load_or_unload.
     DIRECTORY dir(full_file_name);
-    trace2("cmd_attach", full_file_name, dir.exists());
-
-    if(dir.exists()) {itested();
-      tach_dir(cmd, full_file_name, dir, Scope, flags, here);
+    if (dir.exists()) {
+      tach_dir(cmd, full_file_name, dir, Scope, here);
     }else{
-#endif
-
-    if (1) {
-      // TODO: flags are deferred, use RTLD_NOW for now
       attach_file(cmd, full_file_name, Scope, RTLD_NOW, here);
-    }else{
-      // TODO: implement unloading OSDI files
-      // detach_file(cmd, full_file_name, Scope, here);
     }
-#if 0
+  }
+}
+/*--------------------------------------------------------------------------*/
+void CMD_OSDI::tach_dir(CS& cmd, std::string const& dirname, DIRECTORY const& dir,
+                        CARD_LIST const* Scope, size_t here)
+{
+  // Follow c_attach's directory loading order, selecting OSDI libraries.
+  const std::string suffix(".osdi");
+  std::vector<std::string> libraries;
+  for (auto entry = dir.begin(); entry != dir.end(); ++entry) {
+    std::string name = entry->d_name;
+    if (name.size() >= suffix.size()
+        && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0) {
+      std::string path = dirname + "/" + name;
+      struct stat info;
+      if (::stat(path.c_str(), &info) == 0 && S_ISREG(info.st_mode)) {
+        libraries.push_back(path);
+      }
     }
-#endif
+  }
+
+  if (libraries.empty()) {
+    cmd.reset(here);
+    throw Exception_CS("no .osdi libraries in '" + dirname + "'", cmd);
+  }
+  std::sort(libraries.begin(), libraries.end());
+  for (auto const& path : libraries) {
+    attach_file(cmd, path, Scope, RTLD_NOW, here);
   }
 }
 /*--------------------------------------------------------------------------*/
