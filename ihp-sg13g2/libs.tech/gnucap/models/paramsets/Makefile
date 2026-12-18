@@ -12,6 +12,7 @@ OSDI_DIR = $(TARGET_DIR)
 TARGETS = \
 	resistor \
 	capacitor \
+	diode \
 	sg13g2_moscap \
 	sg13g2_svaricaphv \
 	sg13g2_moslv \
@@ -47,13 +48,16 @@ $(sort $(TARGET_DIR) $(OSDI_DIR)):
 $(TARGETS): %: $(TARGET_DIR)/%_paramset.so
 # Auto-generate convenience targets to dump each item in TARGETS
 $(TARGETS:%=dump-%): dump-%: %_paramset.dump.va
-# Auto-generate convenience targets to build OSDI for each item in TARGETS
+# Build the native OpenVAF paramsets, individually or as a library.
+osdi: $(TARGETS:%=osdi-%)
 $(TARGETS:%=osdi-%): osdi-%: $(OSDI_DIR)/%_paramset.osdi
 
 # Apply family-specific include paths to both code generation and VA dumps.
 define PARAMSET_FLAGS
 $(TARGET_DIR)/$(1)_paramset.cc $(1)_paramset.dump.va: \
 	MGFLAGS += $(addprefix -I $(IHP_VERILOG_DIR)/,$(MODELS_$(1)))
+$(OSDI_DIR)/$(1)_paramset.osdi: \
+	OSDI_INCLUDES += $(addprefix -I $(IHP_VERILOG_DIR)/,$(MODELS_$(1)))
 endef
 $(foreach target,$(TARGETS),$(eval $(call PARAMSET_FLAGS,$(target))))
 
@@ -64,6 +68,9 @@ $(TARGETS:%=$(TARGET_DIR)/%_paramset.cc): $(TARGET_DIR)/%_paramset.cc: %.va | $(
 
 $(TARGETS:%=%_paramset.dump.va): %_paramset.dump.va: %.va
 	$(MODELGEN_VERILOG) $(MGFLAGS) -o $@ --dump $<
+
+$(TARGETS:%=$(OSDI_DIR)/%_paramset.osdi): $(OSDI_DIR)/%_paramset.osdi: %.va Makefile Makefile.deps | $(OSDI_DIR)
+	$(OPENVAF) $(OPENVAF_FLAGS) $(OSDI_INCLUDES) "$<" -o "$@"
 
 include Makefile.deps
 
@@ -82,11 +89,6 @@ $(TARGET_DIR)/%.o: $(TARGET_DIR)/%.cc
 $(TARGET_DIR)/%.so: $(TARGET_DIR)/%.o
 	${CXX} -shared ${GNUCAP_LDFLAGS} ${LDFLAGS} $< -o $@
 
-# Generate OSDI from dumped paramset Verilog-A module
-# (into OSDI_DIR, which is where clean looks for it)
-$(OSDI_DIR)/%.osdi: %.dump.va | $(OSDI_DIR)
-	${OPENVAF} $< -o $@
-
 # Clean plugins
 clean:
 	rm -f $(PLUGINS)
@@ -104,9 +106,10 @@ help:
 	@echo "  clean        - Remove all build artifacts"
 	@echo "  <model>      - Build specific model plugin"
 	@echo "  dump-<model> - Dump model as Verilog-A module"
-	@echo "  osdi-<model> - Build OSDI plugin from dumped paramset"
+	@echo "  osdi         - Build all OSDI paramset plugins directly from source"
+	@echo "  osdi-<model> - Build one OSDI paramset plugin directly from source"
 	@echo ""
 	@echo "Models:"
 	@for target in $(TARGETS); do echo "  $$target"; done
 
-.PHONY: clean all $(TARGETS) $(TARGETS:%=dump-%) $(TARGETS:%=osdi-%) help
+.PHONY: clean all osdi $(TARGETS) $(TARGETS:%=dump-%) $(TARGETS:%=osdi-%) help

@@ -24,6 +24,7 @@ MOSHV_RF_MODEL_SOURCES   = $(call MODEL_SOURCES,sg13g2_moshv_rf)
 
 RES_PARAMSETS       = $(wildcard resistor_*.va)
 CAPACITOR_PARAMSETS = $(wildcard capacitor_*.va)
+DIODE_PARAMSETS     = $(wildcard diode_*.va)
 HBT_PARAMSETS       = $(wildcard sg13g2_hbt_*.va)
 MOSCAP_PARAMSETS    = $(wildcard sg13g2_moscap_*.va)
 MOSLV_PARAMSETS     = $(filter-out sg13g2_moslv_rf%.va,$(wildcard sg13g2_moslv_*.va))
@@ -31,7 +32,7 @@ MOSLV_RF_PARAMSETS  = $(wildcard sg13g2_moslv_rf_*.va)
 MOSHV_PARAMSETS     = $(filter-out sg13g2_moshv_rf%.va,$(wildcard sg13g2_moshv_*.va))
 MOSHV_RF_PARAMSETS  = $(wildcard sg13g2_moshv_rf_*.va)
 
-$(TARGET_DIR)/resistor_paramset.cc resistor_paramset.dump.va: \
+$(TARGET_DIR)/resistor_paramset.cc resistor_paramset.dump.va $(OSDI_DIR)/resistor_paramset.osdi: \
 	../spice/sp_resistor.va $(DISCIPLINE) $(RES_MODEL_SOURCES) $(RES_PARAMSETS)
 
 $(TARGET_DIR)/capacitor_paramset.cc capacitor_paramset.dump.va: \
@@ -40,20 +41,23 @@ $(TARGET_DIR)/capacitor_paramset.cc capacitor_paramset.dump.va: \
 $(TARGET_DIR)/sg13g2_svaricaphv_paramset.cc sg13g2_svaricaphv_paramset.dump.va: \
 	../spice/sp_capacitor.va $(SVARICAPHV_MODEL_SOURCES)
 
-$(TARGET_DIR)/sg13g2_moscap_paramset.cc sg13g2_moscap_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_moscap_paramset.cc sg13g2_moscap_paramset.dump.va $(OSDI_DIR)/sg13g2_moscap_paramset.osdi: \
 	$(DISCIPLINE) $(MOSCAP_PARAMSETS) $(MOSCAP_MODEL_SOURCES)
 
-$(TARGET_DIR)/sg13g2_moslv_paramset.cc sg13g2_moslv_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_moslv_paramset.cc sg13g2_moslv_paramset.dump.va $(OSDI_DIR)/sg13g2_moslv_paramset.osdi: \
 	$(DISCIPLINE) $(MOSLV_MODEL_SOURCES) $(MOSLV_PARAMSETS)
 
-$(TARGET_DIR)/sg13g2_moslv_rf_paramset.cc sg13g2_moslv_rf_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_moslv_rf_paramset.cc sg13g2_moslv_rf_paramset.dump.va $(OSDI_DIR)/sg13g2_moslv_rf_paramset.osdi: \
 	$(DISCIPLINE) $(MOSLV_RF_MODEL_SOURCES) $(MOSLV_RF_PARAMSETS)
 
-$(TARGET_DIR)/sg13g2_moshv_paramset.cc sg13g2_moshv_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_moshv_paramset.cc sg13g2_moshv_paramset.dump.va $(OSDI_DIR)/sg13g2_moshv_paramset.osdi: \
 	$(DISCIPLINE) $(MOSHV_MODEL_SOURCES) $(MOSHV_PARAMSETS)
 
-$(TARGET_DIR)/sg13g2_moshv_rf_paramset.cc sg13g2_moshv_rf_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_moshv_rf_paramset.cc sg13g2_moshv_rf_paramset.dump.va $(OSDI_DIR)/sg13g2_moshv_rf_paramset.osdi: \
 	$(DISCIPLINE) $(MOSHV_RF_MODEL_SOURCES) $(MOSHV_RF_PARAMSETS)
 
-$(TARGET_DIR)/sg13g2_hbt_paramset.cc sg13g2_hbt_paramset.dump.va: \
+$(TARGET_DIR)/sg13g2_hbt_paramset.cc sg13g2_hbt_paramset.dump.va $(OSDI_DIR)/sg13g2_hbt_paramset.osdi: \
 	$(HBT_PARAMSETS) $(HBT_MODEL_SOURCES)
+
+$(OSDI_DIR)/diode_paramset.osdi: \
+	../spice/sp_diode.va $(DIODE_PARAMSETS)
