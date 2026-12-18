@@ -12,7 +12,8 @@ models-plugins:
 	@$(MAKE) -C models
 	# Modelgen embeds the same runtime helpers in each object; use
     # allow-multiple-definition to keep only once
-	$(CXX) -shared -Wl,--allow-multiple-definition $(GNUCAP_LDFLAGS) $(LDFLAGS) plugins/models/*.o -o $(BUNDLE)
+	$(CXX) -shared -Wl,--allow-multiple-definition $(GNUCAP_LDFLAGS) $(LDFLAGS) \
+	  $(filter-out %_paramset.o,$(wildcard plugins/models/*.o)) plugins/paramset/*.o -o $(BUNDLE)
 
 # Build gnucap plugins
 gnucap-plugins:
@@ -36,6 +37,7 @@ clean:
 	@$(MAKE) -C tests clean
 	# Remove leftover outdated artifacts (better safe than sorry)
 	$(call clean-plugin-dir,plugins/models)
+	$(call clean-plugin-dir,plugins/paramset)
 	$(call clean-plugin-dir,plugins/gnucap)
 	$(call clean-plugin-dir,plugins/util)
 	rm -f $(BUNDLE) plugins/*.so plugins/osdi/*.osdi

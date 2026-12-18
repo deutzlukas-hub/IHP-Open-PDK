@@ -6,8 +6,8 @@ IHP_VERILOG_DIR = ../../../verilog-a
 
 MGFLAGS = -I $(shell gnucap-conf --includedir) -I . -I ..
 
-TARGET_DIR = ../../plugins/models
-OSDI_DIR = ../../plugins/osdi
+TARGET_DIR = ../../plugins/paramset
+OSDI_DIR = $(TARGET_DIR)
 
 TARGETS = \
 	resistor \
@@ -40,11 +40,8 @@ MODELS_sg13g2_hbt = vbic_1p3
 all: $(PLUGINS) $(OBJECTS)
 
 # Create target directories if they don't exist
-$(TARGET_DIR):
-	mkdir -p $(TARGET_DIR)
-
-$(OSDI_DIR):
-	mkdir -p $(OSDI_DIR)
+$(sort $(TARGET_DIR) $(OSDI_DIR)):
+	mkdir -p "$@"
 
 # Auto-generate convenience targets for each item in TARGETS
 $(TARGETS): %: $(TARGET_DIR)/%_paramset.so
