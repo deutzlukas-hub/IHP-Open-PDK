@@ -9,18 +9,30 @@ DIFF = diff
 # plugin directory (default) or a single model bundle shared library.
 GNUCAP_PLUGINS ?= $(abspath ../../plugins/gnucap)
 UTILITY_PLUGINS ?= $(abspath ../../plugins/util)
+GNUCAP_FLAGS = -a mgsim -a "$(GNUCAP_PLUGINS)" -a "$(UTILITY_PLUGINS)"
 
 # Select how model plugins are loaded
-MODEL_LOAD ?= directory
-ifeq ($(MODEL_LOAD),bundle)
+LOAD_LIBRARY_FROM ?= directory
+LOAD_PARAMSETS_AS ?= native
+REF_DIR = ref
+ifeq ($(LOAD_LIBRARY_FROM),bundle)
 MODEL_PLUGINS ?= $(abspath ../../plugins/sg13g2.so)
-else ifeq ($(MODEL_LOAD),directory)
+GNUCAP_FLAGS += -a "$(MODEL_PLUGINS)"
+else ifeq ($(LOAD_LIBRARY_FROM),directory)
 MODEL_PLUGINS ?= $(abspath ../../plugins/models)
+PARAMSET_PLUGINS ?= $(abspath ../../plugins/paramset)
+GNUCAP_FLAGS += -a "$(MODEL_PLUGINS)"
+ifeq ($(LOAD_PARAMSETS_AS),native)
+GNUCAP_FLAGS += -a "$(PARAMSET_PLUGINS)"
+else ifeq ($(LOAD_PARAMSETS_AS),osdi)
+GNUCAP_FLAGS += -c 'load_osdi "$(PARAMSET_PLUGINS)"'
+REF_DIR = ref/osdi
 else
-$(error Unsupported MODEL_LOAD '$(MODEL_LOAD)'; choose directory or bundle)
+$(error Unsupported LOAD_PARAMSETS_AS '$(LOAD_PARAMSETS_AS)'; choose native or osdi)
 endif
-
-GNUCAP_FLAGS = -a mgsim -a "$(GNUCAP_PLUGINS)" -a "$(UTILITY_PLUGINS)" -a "$(MODEL_PLUGINS)"
+else
+$(error Unsupported LOAD_LIBRARY_FROM '$(LOAD_LIBRARY_FROM)'; choose directory or bundle)
+endif
 
 # Exclude test files starting with
 TEST_EXCLUDE_PREFIX = wip_
@@ -41,6 +53,7 @@ TESTDIRS = \
 # Discover tests automatically: resistor/*.gc, moslv/*.gc, ...
 ALL_TESTS := $(foreach d, $(TESTDIRS), $(wildcard $(d)/*.gc))
 ALL_TESTS := $(foreach f,$(ALL_TESTS), $(if $(filter $(TEST_EXCLUDE_PREFIX)%,$(notdir $(f))),,$(f)))
+
 # Each test generates an output
 ALL_OUTS := $(foreach f, $(ALL_TESTS), $(dir $(f))check/$(notdir $(f)).out)
 
@@ -108,8 +121,8 @@ $(dir $(1))check/$(notdir $(1)).out: $(1) | reset-failures
 	    grep -v '^@@' \
         > "$$@" || true; \
       rm -f "$(dir $(1))check/$(notdir $(1)).log"; \
-	  if [ -f "$(dir $(1))ref/$(notdir $(1)).out" ]; then \
-	    if $(DIFF) -u "$(dir $(1))ref/$(notdir $(1)).out" "$$@" > "$$(basename $$@).diff" 2>&1; then \
+	  if [ -f "$(dir $(1))$(REF_DIR)/$(notdir $(1)).out" ]; then \
+	    if $(DIFF) -u "$(dir $(1))$(REF_DIR)/$(notdir $(1)).out" "$$@" > "$$(basename $$@).diff" 2>&1; then \
 		echo "PASS $$(notdir $$<)"; \
 	    rm -f "$$(basename $$@).diff"; \
 	  else \
@@ -148,6 +161,8 @@ help:
 	@echo "  check            - Run all tests (default)"
 	@echo "  clean            - Remove all test outputs"
 	@echo "  check-<testdir>  - Run tests in specific directory"
+	@echo "  LOAD_LIBRARY_FROM=directory|bundle (default: directory)"
+	@echo "  LOAD_PARAMSETS_AS=native|osdi (directory mode; default: native)"
 	@echo ""
 	@echo "Test directories:"
 	@for dir in $(TESTDIRS); do echo "  $$dir"; done
