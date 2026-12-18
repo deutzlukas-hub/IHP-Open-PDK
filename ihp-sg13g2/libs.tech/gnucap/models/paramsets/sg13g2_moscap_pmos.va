@@ -47,7 +47,7 @@ paramset sg13g2_moscap_p_psp PSP103VA
     (* desc = "Drain diffusion perimeter", units = "m" *)
     parameter real pd = 0.0;
 
-    .LEVEL = 103.8.2;
+    .LEVEL = 103.8;
     .TYPE = -1;
     .W = w;
     .L = l;
@@ -465,7 +465,7 @@ paramset sg13g2_moscap_p_psp PSP103VA
     localparam real mm_delvto = $rdist_normal(3, 0, delvto_sig, "instance");
     localparam real mm_factuo = $rdist_normal(4, 0, factuo_sig, "instance");
 
-    .LEVEL = 103.8.2;
+    .LEVEL = 103.8;
     .TYPE = -1;
     .W = w + mm_w;
     .L = l + mm_l;
