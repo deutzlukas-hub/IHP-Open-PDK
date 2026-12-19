@@ -36,9 +36,15 @@
 #include <d_dot.h>
 #include <globals.h>
 #include <m_random.h>
+#include <cmath>
 #include <limits>
+#include <map>
+#include <memory>
+#include <set>
 #include <sys/stat.h>
+#include <vector>
 #include "osdi_0_5.h"
+#include "osdi_oomr.h"
 /*--------------------------------------------------------------------------*/
 #if !defined(UNCONNECTED_NODES)
   #define UNCONNECTED_NODES uDISALLOW
@@ -431,13 +437,35 @@ const struct {
   {"limitlog", 1, (void*)osdi_limitlog}
 };
 /*--------------------------------------------------------------------------*/
+struct OOMR_CONTEXT {
+  const CARD* provider{};
+  std::string member;
+  uint32_t type{};
+  uint32_t export_id{};
+  bool compiled{};
+  bool failed{};
+  // Initialized consumers may retain a string across supplier reinitialization.
+  std::set<std::string> strings;
+
+  const void* exported_value() const;
+  const Base* native_value() const {
+    auto* scope = provider->subckt();
+    if (!scope) {
+      return nullptr;
+    }
+    auto* params = scope->params();
+    return params->deep_lookup(member).e_val(nullptr, params);
+  }
+};
+using OOMR_BINDINGS = std::vector<OOMR_CONTEXT>;
+/*--------------------------------------------------------------------------*/
 class COMMON_OSDI : public COMMON_PARAMLIST {
 private:
   //--------------------------------------------------------------------
   // osdi abi
   void* const _osdi_handle;
   OsdiDescriptor* const _osdi_descriptor;
-  // OSDI model starage populated during setup_model()
+  // OSDI model storage populated during setup_model()
   void* _osdi_model{nullptr};
   bool _model_initialized{false}; // BUG
   int32_t _model_random_trial{0};
@@ -449,15 +477,22 @@ private:
   //--------------------------------------------------------------------
   // Shared body for precalc_first / precalc_last.
   void precalc(const PARAM_LIST* scope);
+  //--------------------------------------------------------------------
+  // Out of module references
+  std::shared_ptr<OOMR_BINDINGS> _oomr_bindings;
 public:
-  // Lookups for params and opvars are shared across copies
-  // TODO: Clarify ownership. Does prototype own and outlive?
+  // Lookups are shared across copies.
+  // TODO: Release the lookup tables when the library is unloaded.
   std::map<std::string, int>* const _opvar_lookup{nullptr};
   std::map<std::string, int>* const _param_lookup{nullptr};
+  struct OOMR_ENTRY { uint32_t index, type; };
+  using OOMR_LOOKUP = std::map<std::string, OOMR_ENTRY>;
+  std::shared_ptr<OOMR_LOOKUP> _oomr_import_lookup{std::make_shared<OOMR_LOOKUP>()};
+  std::shared_ptr<OOMR_LOOKUP> _oomr_export_lookup{std::make_shared<OOMR_LOOKUP>()};
   //--------------------------------------------------------------------
-  COMMON_OSDI(void *Handle, OsdiDescriptor *Desc);
-  COMMON_OSDI(const COMMON_OSDI &p);
-  COMMON_COMPONENT* clone() const override {return new COMMON_OSDI(*this);}
+  COMMON_OSDI(void* Handle, OsdiDescriptor* Desc);
+  COMMON_OSDI(const COMMON_OSDI& p);
+  COMMON_COMPONENT* clone() const override;
   ~COMMON_OSDI();
   //--------------------------------------------------------------------
   int compare(const COMMON& other) const override;
@@ -466,6 +501,7 @@ public:
   // setups
   void setup_parameter();
   void setup_model();
+  bool has_oomr_imports() const {return !_oomr_import_lookup->empty();}
   //--------------------------------------------------------------------
   // OSDI handle accessors (could make handles public)
   void* osdi_handle() const {return _osdi_handle;}
@@ -484,7 +520,8 @@ public:
   void push_params_into_osdi_instance(void *osdi_instance) const;
   void push_param_into_osdi_instance(void *osdi_instance, int idx, Base const *Value) const;
   void push_param_into_osdi_model(int idx, Base const* Value) const;
-
+  void bind_oomrs(std::shared_ptr<OOMR_BINDINGS> bindings);
+  void check_oomr_reads() const;
   //--------------------------------------------------------------------
   // other stuff
   std::string name() const override { untested();return osdi_descriptor()->name;}
@@ -494,15 +531,14 @@ COMMON_OSDI::COMMON_OSDI(void* Handle, OsdiDescriptor* Desc)
   : COMMON_PARAMLIST(CC_STATIC),
     _osdi_handle(Handle),
     _osdi_descriptor(Desc),
-    _opvar_lookup(new std::map<std::string, int>), // BUG // memory leak
-    _param_lookup(new std::map<std::string, int>) // BUG // memory leak
+    _opvar_lookup(new std::map<std::string, int>),
+    _param_lookup(new std::map<std::string, int>)
 {
   assert(_osdi_descriptor);
   assert(_osdi_handle);
+  setup_parameter();
   _osdi_model = std::calloc(1, _osdi_descriptor->model_size);
   assert(_osdi_model);
-  // populate _param and lookups
-  setup_parameter();
 }
 /*--------------------------------------------------------------------------*/
 COMMON_OSDI::COMMON_OSDI(const COMMON_OSDI& p)
@@ -511,7 +547,9 @@ COMMON_OSDI::COMMON_OSDI(const COMMON_OSDI& p)
     _osdi_descriptor(p._osdi_descriptor),
     _sim_paras(p._sim_paras),
     _opvar_lookup(p._opvar_lookup),
-    _param_lookup(p._param_lookup)
+    _param_lookup(p._param_lookup),
+    _oomr_import_lookup(p._oomr_import_lookup),
+    _oomr_export_lookup(p._oomr_export_lookup)
 {
   trace3("COMMON_OSDI copy", &p, this, p._osdi_model);
   assert(_osdi_descriptor);
@@ -519,12 +557,17 @@ COMMON_OSDI::COMMON_OSDI(const COMMON_OSDI& p)
 
   _osdi_model = std::calloc(1, _osdi_descriptor->model_size);
   assert(_osdi_model);
-  // Regenerate model from parent's cached state
-  if (p._model_initialized) {
-    push_params_into_osdi_model();
-    setup_model();
-  }else{
+}
+/*--------------------------------------------------------------------------*/
+COMMON_COMPONENT* COMMON_OSDI::clone() const
+{
+  auto copy = std::make_unique<COMMON_OSDI>(*this);
+  if (_model_initialized) {
+    copy->bind_oomrs(_oomr_bindings);
+    copy->push_params_into_osdi_model();
+    copy->setup_model();
   }
+  return copy.release();
 }
 /*--------------------------------------------------------------------------*/
 COMMON_OSDI::~COMMON_OSDI()
@@ -549,6 +592,8 @@ int COMMON_OSDI::compare(const COMMON& other) const
     return d<0?-1:1;
   }else if ((c = COMMON_PARAMLIST::compare(other))) { untested();
     return c;
+  }else if (_oomr_bindings != other_osdi->_oomr_bindings) {
+    return _oomr_bindings < other_osdi->_oomr_bindings ? -1 : 1;
   }else if (_model_initialized != other_osdi->_model_initialized) {
     // BUG. initialisation state does not belong here.
     return _model_initialized ? 1 : -1;
@@ -608,6 +653,151 @@ void COMMON_OSDI::setup_parameter()
       (*_opvar_lookup)[p.name[j]] = i;
     }
   }
+
+  auto discover = reinterpret_cast<decltype(&osdi_oomr)>(dlsym(_osdi_handle, "osdi_oomr"));
+  const auto* table = discover ? discover(_osdi_descriptor) : nullptr;
+  if (!table) {
+    return;
+  }
+  auto populate = [&](OOMR_LOOKUP& lookup, const OsdiOomrParam* entries, uint32_t count, bool qualified) {
+    if (count && (!entries || !_osdi_descriptor->access)) {
+      throw Exception(name() + ": incomplete OOMR descriptor");
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+      const auto& ref = entries[i];
+      const std::string path(ref.name ? ref.name : "");
+      auto dot = path.find('.');
+      bool valid = qualified ? dot != std::string::npos && dot > 0 && dot + 1 < path.size()
+                              && dot == path.rfind('.') : !path.empty() && dot == std::string::npos;
+      const bool scalar = ref.type == PARA_TY_REAL || ref.type == PARA_TY_INT || ref.type == PARA_TY_STR;
+      if (!valid || !scalar || !lookup.emplace(path, OOMR_ENTRY{i, ref.type}).second) {
+        throw Exception(name() + ": invalid OSDI reference '" + path + "'");
+      }
+    }
+  };
+  populate(*_oomr_import_lookup, table->refs, table->num_refs, true);
+  populate(*_oomr_export_lookup, table->exports, table->num_exports, false);
+}
+/*--------------------------------------------------------------------------*/
+const CARD* find_oomr_provider(const CARD& consumer, const std::string& name)
+{
+  for (const CARD* card = &consumer; card; card = card->owner()) {
+    try {
+      const CARD* provider = card->find_in_my_scope(name);
+      if (!provider->makes_own_scope()) {
+        return provider;
+      }
+    }catch (const Exception_Cant_Find&) {
+    }
+  }
+  return nullptr;
+}
+/*--------------------------------------------------------------------------*/
+const COMMON_OSDI* osdi_provider(const CARD* card)
+{
+  auto* component = dynamic_cast<const COMPONENT*>(card);
+  return component ? dynamic_cast<const COMMON_OSDI*>(component->common()) : nullptr;
+}
+/*--------------------------------------------------------------------------*/
+const void* OOMR_CONTEXT::exported_value() const
+{
+  // The provider may have replaced its model during precalculation.
+  auto* c = osdi_provider(provider);
+  return c ? c->osdi_descriptor()->access(nullptr, c->osdi_model(), export_id,
+                                          ACCESS_FLAG_OOMR_EXPORT) : nullptr;
+}
+/*--------------------------------------------------------------------------*/
+double osdi_oomr_get_real(void* context) noexcept
+{
+  auto& ref = *static_cast<OOMR_CONTEXT*>(context);
+  try {
+    double value = NOT_VALID;
+    if (ref.compiled) {
+      if (auto* p = static_cast<const double*>(ref.exported_value())) {
+        value = *p;
+      }
+    }else{
+      value = ref.provider->localparam_value(ref.member);
+    }
+    if (value != NOT_VALID && std::isfinite(value)) {
+      return value;
+    }
+  }catch (...) {
+    // Report after returning across the C ABI.
+  }
+  ref.failed = true;
+  return 0.;
+}
+/*--------------------------------------------------------------------------*/
+int32_t osdi_oomr_get_integer(void* context) noexcept
+{
+  auto& ref = *static_cast<OOMR_CONTEXT*>(context);
+  try {
+    if (ref.compiled) {
+      if (auto* p = static_cast<const int32_t*>(ref.exported_value())) {
+        return *p;
+      }
+    }else if (auto* value = dynamic_cast<const Integer*>(ref.native_value())) {
+      if (!value->is_NA()) {
+        return value->value();
+      }
+    }
+  }catch (...) {
+    // Report after returning across the C ABI.
+  }
+  ref.failed = true;
+  return 0;
+}
+/*--------------------------------------------------------------------------*/
+const char* osdi_oomr_get_string(void* context) noexcept
+{
+  auto& ref = *static_cast<OOMR_CONTEXT*>(context);
+  try {
+    const char* text = nullptr;
+    if (ref.compiled) {
+      if (auto* p = static_cast<const char* const*>(ref.exported_value())) {
+        text = *p;
+      }
+    }else if (auto* value = dynamic_cast<const String*>(ref.native_value())) {
+      if (!value->is_NA()) {
+        text = String_Access::data(*value);
+      }
+    }
+    if (text) {
+      return ref.strings.emplace(text).first->c_str();
+    }
+  }catch (...) {
+    // Report after returning across the C ABI.
+  }
+  ref.failed = true;
+  return "";
+}
+/*--------------------------------------------------------------------------*/
+void COMMON_OSDI::bind_oomrs(std::shared_ptr<OOMR_BINDINGS> bindings)
+{
+  _oomr_bindings = std::move(bindings);
+  if (!_oomr_bindings) {
+    return;
+  }
+  for (uint32_t i = 0; i < _oomr_bindings->size(); ++i) {
+    auto& ref = (*_oomr_bindings)[i];
+    if (!ref.provider) {
+      continue;
+    }
+    auto* slot = static_cast<OsdiOomrBinding*>(_osdi_descriptor->access(
+        nullptr, _osdi_model, i, ACCESS_FLAG_OOMR | ACCESS_FLAG_BIND));
+    if (!slot) {
+      throw Exception(name() + ": cannot bind " + ref.member);
+    }
+    ref.failed = false;
+    slot->context = &ref;
+    switch (ref.type) {
+    case PARA_TY_REAL: slot->get_real = osdi_oomr_get_real; break;
+    case PARA_TY_INT: slot->get_integer = osdi_oomr_get_integer; break;
+    case PARA_TY_STR: slot->get_string = osdi_oomr_get_string; break;
+    default: throw Exception(name() + ": unsupported OOMR type");
+    }
+  }
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_OSDI::setup_model()
@@ -625,8 +815,21 @@ void COMMON_OSDI::setup_model()
     &inputs,
     &_osdi_init_info
     );
+  check_oomr_reads();
   _model_random_trial = random_scope.sampled ? random_scope.trial : 0;
   _model_initialized = true;
+}
+/*--------------------------------------------------------------------------*/
+void COMMON_OSDI::check_oomr_reads() const
+{
+  if (_oomr_bindings) {
+    for (const auto& ref : *_oomr_bindings) {
+      if (ref.failed) {
+        throw Exception(name() + ": cannot read OSDI reference " +
+                        ref.provider->long_label() + "." + ref.member);
+      }
+    }
+  }
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_OSDI::set_param_by_name(std::string Name, std::string Value) {
@@ -798,8 +1001,10 @@ void COMMON_OSDI::precalc(const PARAM_LIST* scope)
     }else{
     }
   }
-  push_params_into_osdi_model();
-  setup_model();
+  if (!has_oomr_imports()) {
+    push_params_into_osdi_model();
+    setup_model();
+  }
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_OSDI::precalc_first(const PARAM_LIST* scope)
@@ -817,6 +1022,7 @@ void COMMON_OSDI::precalc_last(const PARAM_LIST* scope)
 static double trash;
 /*--------------------------------------------------------------------------*/
 class DEV_OSDI : public STORAGE {
+  std::shared_ptr<OOMR_BINDINGS> _oomr_bindings;
   // OSDI storage for device instance
   void* _osdi_instance{nullptr};
   // Data structure that is populated during setup_instance() with list of
@@ -889,9 +1095,10 @@ protected:
   // precalc
   void precalc_first() override;
   void precalc_last() override;
-  void precalc();
+  void precalc(bool last);
   int is_valid() const override;
   void expand() override;
+  void expand_last() override;
   //--------------------------------------------------------------------
   // irrelevant spice stuff
   bool print_type_in_spice() const override {untested(); return true;}
@@ -1043,11 +1250,54 @@ double** DEV_OSDI::osdi_jacobian_ptr_react(const OsdiJacobianEntry& entry) const
   return (double**)((char*)_osdi_instance + entry.react_ptr_off);
 }
 /*--------------------------------------------------------------------------*/
-void DEV_OSDI::precalc()
+void DEV_OSDI::expand_last()
+{
+  auto* c = prechecked_cast<const COMMON_OSDI*>(common());
+  _oomr_bindings = std::make_shared<OOMR_BINDINGS>(c->_oomr_import_lookup->size());
+  for (const auto& entry : *c->_oomr_import_lookup) {
+    auto& ref = (*_oomr_bindings)[entry.second.index];
+    ref.type = entry.second.type;
+    const auto dot = entry.first.find('.');
+    ref.provider = find_oomr_provider(*this, entry.first.substr(0, dot));
+    if (!ref.provider) {
+      continue;
+    }
+    ref.member = entry.first.substr(dot + 1);
+    if (auto* supplier = osdi_provider(ref.provider)) {
+      auto it = supplier->_oomr_export_lookup->find(ref.member);
+      if (it != supplier->_oomr_export_lookup->end() && it->second.type == ref.type) {
+        ref.compiled = true;
+        ref.export_id = it->second.index;
+        continue;
+      }
+    }else if (auto* scope = ref.provider->subckt()) {
+      const auto* value = scope->params()->deep_lookup(ref.member).value();
+      if ((ref.type == PARA_TY_REAL && dynamic_cast<const Float*>(value)) ||
+          (ref.type == PARA_TY_INT && dynamic_cast<const Integer*>(value)) ||
+          (ref.type == PARA_TY_STR && dynamic_cast<const String*>(value))) {
+        continue;
+      }
+    }
+    const char* type = ref.type == PARA_TY_REAL ? "real" : ref.type == PARA_TY_INT ? "integer" : "string";
+    throw Exception(long_label() + ": cannot resolve OSDI reference '" + entry.first +
+                    "' as a " + type + " localparam of " + ref.provider->long_label());
+  }
+}
+/*--------------------------------------------------------------------------*/
+void DEV_OSDI::precalc(bool last)
 {
   auto c = prechecked_cast<COMMON_OSDI const*>(common());
   assert(c);
 
+  if (c->has_oomr_imports()) {
+    // Use compiled defaults for node collapse before expansion.
+    auto model = std::make_unique<COMMON_OSDI>(*c);
+    model->bind_oomrs(last ? _oomr_bindings : nullptr);
+    model->push_params_into_osdi_model();
+    model->setup_model();
+    attach_common(model.release());
+    c = prechecked_cast<COMMON_OSDI const*>(common());
+  }
   c->push_params_into_osdi_instance(_osdi_instance);
 
   double const temperature = hsparam()->temp_k(scope()->params());
@@ -1066,18 +1316,19 @@ void DEV_OSDI::precalc()
     net_nodes(),
      &inputs,
      &_osdi_init_info);
+  c->check_oomr_reads();
 }
 /*--------------------------------------------------------------------------*/
 void DEV_OSDI::precalc_first()
 {
   STORAGE::precalc_first();
-  precalc();
+  precalc(false);
 }
 /*--------------------------------------------------------------------------*/
 void DEV_OSDI::precalc_last()
 {
   STORAGE::precalc_last();
-  precalc();
+  precalc(true);
 
   if (!is_valid()) { untested();
     throw Exception(long_label() + ": invalid OSDI parameters");
@@ -1116,6 +1367,9 @@ void DEV_OSDI::expand()
   assert(c);
   const OsdiDescriptor* desc = c->osdi_descriptor();
 
+  if (c->has_oomr_imports()) {
+    q_expand_last();
+  }
   // collapse nodes
   uint32_t* node_mapping = osdi_node_mapping();
   assert(node_mapping);
@@ -1843,7 +2097,12 @@ private:
   //--------------------------------------------------------------------
   // files and device storage
   std::map<std::string, void*> _attached_files;
-  std::vector<DISPATCHER<CARD>::INSTALL*> _device_installs;
+  struct DEVICE_INSTALL {
+    std::unique_ptr<COMMON_OSDI> common;
+    std::unique_ptr<DEV_OSDI> prototype;
+    std::unique_ptr<DISPATCHER<CARD>::INSTALL> registration;
+  };
+  std::vector<DEVICE_INSTALL> _device_installs;
   //--------------------------------------------------------------------
   // load osdi files and register devices
   void load_or_unload(CS& cmd, CARD_LIST const* Scope);
@@ -2100,20 +2359,22 @@ bool CMD_OSDI::register_osdi_devices(CS& cmd, void* Handle, std::string const& P
   }else{
   }
 
-  // Register each device
-  for (size_t i = 0; i < descriptors.size(); i++) {
-    DEV_OSDI* proto = new DEV_OSDI();
-    proto->attach_osdi_common(new COMMON_OSDI(Handle, descriptors[i]));
+  // Model construction can reject OOMR metadata before registration.
+  std::vector<std::unique_ptr<COMMON_OSDI>> commons;
+  commons.reserve(descriptors.size());
+  for (auto* descriptor : descriptors) {
+    commons.push_back(std::make_unique<COMMON_OSDI>(Handle, descriptor));
+  }
 
-    auto* install = new DISPATCHER<CARD>::INSTALL(
-        &device_dispatcher,
-        descriptors[i]->name,
-        proto
-    );
-    _device_installs.push_back(install);
-    // Verify succesful device registration by look up
-    CARD* found = device_dispatcher[descriptors[i]->name];
-    assert(found == proto);
+  _device_installs.reserve(_device_installs.size() + descriptors.size());
+  for (size_t i = 0; i < descriptors.size(); ++i) {
+    auto prototype = std::make_unique<DEV_OSDI>();
+    prototype->attach_osdi_common(commons[i].get());
+    const char* name = descriptors[i]->name;
+    auto registration = std::make_unique<DISPATCHER<CARD>::INSTALL>(
+        &device_dispatcher, name, prototype.get());
+    assert(device_dispatcher[name] == prototype.get());
+    _device_installs.push_back({std::move(commons[i]), std::move(prototype), std::move(registration)});
   }
   return true;
 }
