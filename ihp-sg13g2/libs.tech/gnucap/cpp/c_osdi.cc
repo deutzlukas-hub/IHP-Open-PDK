@@ -36,7 +36,9 @@
 #include <d_dot.h>
 #include <globals.h>
 #include <m_random.h>
+#include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <map>
 #include <memory>
@@ -1037,6 +1039,7 @@ class DEV_OSDI : public STORAGE {
   node_t* _nodes{nullptr};
   int _int_nodes{0}; // number of internal nodes after collapse, why?
   int _matrix_nodes{-1}; // number external plus internal nodes after collapse
+  std::vector<bool> _voltage_nodes; // compact indices of electrical potentials
   //--------------------------------------------------------------------
   // Internal device states
   int _num_states{0};
@@ -1403,12 +1406,17 @@ void DEV_OSDI::expand()
   //-------- Map grounded nodes to local scratch index
   uint32_t const ground_index = matrix_nodes();
   bool has_ground = false;
+  _voltage_nodes.assign(matrix_nodes(), false);
   for (uint32_t i = 0; i < desc->num_nodes; ++i){
     if (node_mapping[i] == INVALID_NODE_){
       node_mapping[i] = ground_index;
       has_ground = true;
     }else{
       assert(node_mapping[i] < static_cast<uint32_t>(matrix_nodes()));
+      const auto& node = desc->nodes[i];
+      if (!node.is_flow && node.units && std::strcmp(node.units, "V") == 0) {
+        _voltage_nodes[node_mapping[i]] = true;
+      }
     }
   }
 
@@ -1739,9 +1747,18 @@ bool DEV_OSDI::do_tr()
     _osdi_sim_info.dt = 0.;
   }
 
-  // Update previous solution
+  // Use Gnucap's voltage bounds at the point where OSDI evaluates and
+  // linearizes the model. Leave flow and other non-voltage unknowns alone.
   for (int i = 0; i < matrix_nodes(); ++i) {
     _v1[i] = n_(i).v0();
+    if (_voltage_nodes[i] && (_v1[i] < _sim->_vmin || _v1[i] > _sim->_vmax)
+        && n_(i).m_() != 0) {
+      _v1[i] = std::clamp(_v1[i], _sim->_vmin, _sim->_vmax);
+      _sim->_limiting = true;
+      if (OPT::dampstrategy & dsRANGE) {
+        _sim->_fulldamp = true;
+      }
+    }
   }
   // Update previous state
   if (_num_states){
