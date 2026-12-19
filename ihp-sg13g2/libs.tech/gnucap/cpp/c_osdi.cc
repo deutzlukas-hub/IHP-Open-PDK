@@ -468,7 +468,7 @@ private:
   // OSDI model storage populated during setup_model()
   void* _osdi_model{nullptr};
   bool _model_initialized{false}; // BUG
-  int32_t _model_random_trial{0};
+  int32_t _model_setup_trial{0};
   SIM_PARAS _sim_paras;
   // Populated by setup_model()
   // Contains a list of errors that occurred while checking the model parameters
@@ -597,9 +597,8 @@ int COMMON_OSDI::compare(const COMMON& other) const
   }else if (_model_initialized != other_osdi->_model_initialized) {
     // BUG. initialisation state does not belong here.
     return _model_initialized ? 1 : -1;
-  }else if (_model_random_trial != other_osdi->_model_random_trial) {
-    // A cached model from another trial contains different random defaults.
-    return _model_random_trial < other_osdi->_model_random_trial ? -1 : 1;
+  }else if (_model_setup_trial != other_osdi->_model_setup_trial) {
+    return _model_setup_trial < other_osdi->_model_setup_trial ? -1 : 1;
   }else if(_model_initialized) {
    return _sim_paras.compare(other_osdi->_sim_paras);
   }else{
@@ -816,7 +815,8 @@ void COMMON_OSDI::setup_model()
     &_osdi_init_info
     );
   check_oomr_reads();
-  _model_random_trial = random_scope.sampled ? random_scope.trial : 0;
+  // Bound corner values can change between trials even without an OSDI random callback.
+  _model_setup_trial = (random_scope.sampled || _oomr_bindings) ? random_scope.trial : 0;
   _model_initialized = true;
 }
 /*--------------------------------------------------------------------------*/
