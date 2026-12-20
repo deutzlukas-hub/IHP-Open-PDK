@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from dirs import tests_dir_gc, tests_dir_sp, fig_dir
-from parse import split_nested_sweep, filter_data
+from parse import filter_data
 from util import pointwise_rel_err
 
 diode_fig_dir = fig_dir / "esd"
@@ -15,18 +15,24 @@ ref_dir_sp = tests_dir_sp / "esd" / "ref"
 assert ref_dir_gc.exists()
 assert ref_dir_sp.exists()
 
+
 def plot_test_dio_esd_diodes(show: bool = False) -> None:
-
     test_name = "test_esd_diodes_dc"
+    _plot_esd_diodes(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show)
 
-    ref_dir_gc_esd = tests_dir_gc / "esd" / "ref"
-    ref_dir_sp_dio = tests_dir_sp / "esd" / "ref"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_esd_diodes(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show)
 
-    filepath_gc = ref_dir_gc_esd / (test_name + ".gc.out")
-    filepath_sp = ref_dir_sp_dio / (test_name + ".sp.out")
 
-    data_gc_str = filter_data(filepath_gc,
-("#", "parameter", "iterations", "transient", "nodes", "dctran", "Gnucap")
+def _plot_esd_diodes(test_name, gc_ref_dir, output_dir, gc_label, show):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
+    filepath_sp = ref_dir_sp / (test_name + ".sp.out")
+
+    data_gc_str = filter_data(
+        filepath_gc, ("#", "parameter", "iterations", "transient", "nodes", "dctran", "Gnucap")
     )
 
     data_gc = pd.read_csv(StringIO(data_gc_str), sep=r"\s+", header=None, engine="python").values
@@ -65,7 +71,7 @@ def plot_test_dio_esd_diodes(show: bool = False) -> None:
 
     for c, (name, pad_col, rail_col) in enumerate(diodes):
 
-        axes_pad_iv[c].plot(vin_gc, m_gc[:, pad_col], "-", color="blue", linewidth=1.5, label="Gnucap")
+        axes_pad_iv[c].plot(vin_gc, m_gc[:, pad_col], "-", color="blue", linewidth=1.5, label=gc_label)
         axes_pad_iv[c].plot(vin_sp, m_sp[:, pad_col], "--", color="orange", linewidth=1.0, label="Ngspice")
         axes_pad_iv[c].set_title(name, fontsize=14)
         axes_pad_iv[c].grid(True, alpha=0.3)
@@ -92,25 +98,31 @@ def plot_test_dio_esd_diodes(show: bool = False) -> None:
         if c == 0:
             axes_rail_err[c].set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=14)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()
 
     plt.close()
 
-def plot_test_esd_nmos_cl_dc(show: bool = False, rfmode: bool = False) -> None:
 
+def plot_test_esd_nmos_cl_dc(show: bool = False, rfmode: bool = False) -> None:
     if not rfmode:
         test_name = "test_esd_nmos_cl_dc"
     else:
         test_name = "test_esd_nmos_cl_dc_rf"
+    _plot_esd_nmos_cl_dc(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show, rfmode)
 
-    ref_dir_gc_esd = tests_dir_gc / "esd" / "ref"
-    ref_dir_sp_esd = tests_dir_sp / "esd" / "ref"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_esd_nmos_cl_dc(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show, rfmode)
 
-    filepath_gc = ref_dir_gc_esd / (test_name + ".gc.out")
-    filepath_sp = ref_dir_sp_esd / (test_name + ".sp.out")
+
+def _plot_esd_nmos_cl_dc(test_name, gc_ref_dir, output_dir, gc_label, show, rfmode):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
+    filepath_sp = ref_dir_sp / (test_name + ".sp.out")
 
     data_gc_str = filter_data(
         filepath_gc, ("#", "iterations", "transient", "nodes", "dctran", "Gnucap")
@@ -149,7 +161,7 @@ def plot_test_esd_nmos_cl_dc(show: bool = False, rfmode: bool = False) -> None:
 
     for c, (name, v_gc, v_sp, atol) in enumerate(variants):
 
-        axes_iv[c].plot(ibias_gc, v_gc, "-", color="blue", linewidth=2, label="Gnucap")
+        axes_iv[c].plot(ibias_gc, v_gc, "-", color="blue", linewidth=2, label=gc_label)
         axes_iv[c].plot(ibias_sp, v_sp, "--", color="orange", linewidth=1.5, label="ngspice")
         axes_iv[c].set_title(name, fontsize=12)
         axes_iv[c].grid(True, alpha=0.3)
@@ -165,7 +177,7 @@ def plot_test_esd_nmos_cl_dc(show: bool = False, rfmode: bool = False) -> None:
         if c == 0:
             axes_err[c].set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=12)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()

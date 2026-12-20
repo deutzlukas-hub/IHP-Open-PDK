@@ -1,3 +1,6 @@
+verilog
+
+#ifndef LOAD_PARAMSETS_AS_OSDI
 load models/ngspice46/dio.so
 
 spice
@@ -5,6 +8,7 @@ spice
 .include ../../../models/paramsets/diode_esd.lib
 
 .verilog
+#endif
 
 `include ../../../models/corners/cornerMOSlv.va
 `include ./tb_esd_nmos_cl_dc.va
