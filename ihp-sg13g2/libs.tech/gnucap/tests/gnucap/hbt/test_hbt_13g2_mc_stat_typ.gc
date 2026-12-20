@@ -9,7 +9,7 @@ tb_mc_hbt_13g2 #(.mm_ok(0)) tb();
 print dc i(tb.vce)
 store dc i(tb.vce)
 // Start with tight voltage limits to help convergence.
-options vmax = 0.1 vmin = -0.1
+options vmax = 0.1 vmin = -0.1 dampmax=0.5
 dc $seed 1 1000 1 basic
 measure ic_mean = sample_mean("i(tb.vce)")
 measure ic_std = sample_std("i(tb.vce)")

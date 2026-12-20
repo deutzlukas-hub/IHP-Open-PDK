@@ -8,15 +8,23 @@ from util import pointwise_rel_err
 
 hbt_fig_dir = fig_dir / "hbt"
 hbt_fig_dir.mkdir(parents=True, exist_ok=True)
+hbt_fig_dir_osdi = hbt_fig_dir / "osdi"
+hbt_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
 
 ref_dir_gc = tests_dir_gc / "hbt" / "ref"
+ref_dir_gc_osdi = ref_dir_gc / "osdi"
 ref_dir_sp = tests_dir_sp / "hbt" / "ref"
 
 def plot_tb_dc_hbt(device_variant: str, corner: str, show: bool = False):
 
+    _plot_dc_hbt(device_variant, corner, ref_dir_gc, hbt_fig_dir, show)
+    _plot_dc_hbt(device_variant, corner, ref_dir_gc_osdi, hbt_fig_dir_osdi, show)
+
+def _plot_dc_hbt(device_variant, corner, gc_ref_dir, output_dir, show):
+
     test_name = f"test_hbt_{device_variant}_dc_{corner}"
 
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
 
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=5, engine="python").values
     i_vc_list_gc, vce_gc, i0_gc = split_nested_sweep(data_gc, [2])
@@ -45,8 +53,8 @@ def plot_tb_dc_hbt(device_variant: str, corner: str, show: bool = False):
         i_vc_gc = np.abs(i_vc_gc)
         i_vc_sp = np.abs(i_vc_sp)
 
-        ax0.plot(vce, i_vc_gc, '-', color=color)
-        ax0.plot(vce, i_vc_sp, '--', c='k')
+        ax0.plot(vce, i_vc_gc, '-', color=color, label="Gnucap" if i == 0 else None)
+        ax0.plot(vce, i_vc_sp, '--', c='k', label="Ngspice" if i == 0 else None)
 
         if i > 0:
             rel_abs_err_arr = pointwise_rel_err(i_vc_gc, i_vc_sp)
@@ -56,6 +64,7 @@ def plot_tb_dc_hbt(device_variant: str, corner: str, show: bool = False):
     ax0.set_ylabel('I(C) [A]', fontsize = 14)
     ax0.set_ylim(0, np.max(i_vc_list_sp) * 1.1)
     ax0.grid(True, alpha=0.3)
+    ax0.legend()
     ax1.set_ylabel(r'$\varepsilon_{\mathrm{rel}}$', fontsize=18)
     ax1.set_xlabel('V(C) [V]', fontsize = 14)
     ax1.grid(True, alpha=0.3)
@@ -65,7 +74,7 @@ def plot_tb_dc_hbt(device_variant: str, corner: str, show: bool = False):
     cbar = plt.colorbar(sm, ax=[ax0, ax1], orientation='vertical')
     cbar.set_label('I(B) [A]', fontsize = 14)
 
-    plt.savefig(hbt_fig_dir / f"{test_name}.png")
+    plt.savefig(output_dir / f"{test_name}.png")
 
     if show:
         plt.show()
@@ -73,20 +82,25 @@ def plot_tb_dc_hbt(device_variant: str, corner: str, show: bool = False):
     plt.close()
 
 def plot_tb_dc_hbt_13g2(corner: str, show: bool = False):
-    plot_tb_dc_hbt("13g2", corner)
+    plot_tb_dc_hbt("13g2", corner, show)
 
 def plot_tb_dc_hbt_13g2l(corner, show: bool = False):
-    plot_tb_dc_hbt("13g2l", corner)
+    plot_tb_dc_hbt("13g2l", corner, show)
 
 def plot_tb_dc_hbt_13g2v(corner, show: bool = False):
-    plot_tb_dc_hbt("13g2v", corner)
+    plot_tb_dc_hbt("13g2v", corner, show)
 
 def plot_tb_ac_hbt_13g2(corner: str, show: bool = False):
+
+    _plot_ac_hbt_13g2(corner, ref_dir_gc, hbt_fig_dir, show)
+    _plot_ac_hbt_13g2(corner, ref_dir_gc_osdi, hbt_fig_dir_osdi, show)
+
+def _plot_ac_hbt_13g2(corner, gc_ref_dir, output_dir, show):
 
     test_name = f"test_hbt_13g2_ac_{corner}"
 
     # Load Gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skiprows=2, skipfooter=5, engine="python").values
 
     # Load Ngspice data
@@ -109,7 +123,7 @@ def plot_tb_ac_hbt_13g2(corner: str, show: bool = False):
     ax0 = plt.subplot(gs[0])
 
     ax0.semilogx(f_gc, gain_gc, c = "blue", label="Gnucap")
-    ax0.semilogx(f_sp, gain_sp, c = "orange", ls = "--", label="ngspice")
+    ax0.semilogx(f_sp, gain_sp, c = "orange", ls = "--", label="Ngspice")
 
     ymin, ymax = ax0.get_ylim()
     if ymax - ymin < 1.0:
@@ -120,8 +134,9 @@ def plot_tb_ac_hbt_13g2(corner: str, show: bool = False):
     ax0.set_ylabel(r"$|V(C) / V(B)|$ [dB]", fontsize=14)
     ax0.ticklabel_format(axis="y", style="plain", useOffset=False)
     ax0.grid(True, alpha=0.3)
+    ax0.legend()
 
-    plt.savefig(hbt_fig_dir / f"{test_name}.png")
+    plt.savefig(output_dir / f"{test_name}.png")
 
     if show:
         plt.show()
@@ -130,8 +145,13 @@ def plot_tb_ac_hbt_13g2(corner: str, show: bool = False):
 
 def plot_tb_dc_mc_mm_hbt(device_variant: str, corner: str, title: str, show: bool = False):
 
+    _plot_dc_mc_mm_hbt(device_variant, corner, title, ref_dir_gc, hbt_fig_dir, show)
+    _plot_dc_mc_mm_hbt(device_variant, corner, title, ref_dir_gc_osdi, hbt_fig_dir_osdi, show)
+
+def _plot_dc_mc_mm_hbt(device_variant, corner, title, gc_ref_dir, output_dir, show):
+
     test_name = f"test_hbt_{device_variant}_mc_mm_{corner}"
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=7, engine="python").values
     ic_gc = data_gc[:, 1] * 1e6
     ic_gc = np.abs(ic_gc)
@@ -150,7 +170,7 @@ def plot_tb_dc_mc_mm_hbt(device_variant: str, corner: str, title: str, show: boo
     ax.set_title(title)
     ax.legend()
 
-    plt.savefig(hbt_fig_dir / f"{test_name}.png", dpi=300)
+    plt.savefig(output_dir / f"{test_name}.png", dpi=300)
 
     if show:
         plt.show()
@@ -168,8 +188,13 @@ def plot_tb_dc_mc_mm_hbt_13g2v(corner: str, show: bool = False):
 
 def plot_tb_dc_mc_stat_hbt(device_variant: str, title: str, show: bool = False):
 
+    _plot_dc_mc_stat_hbt(device_variant, title, ref_dir_gc, hbt_fig_dir, show)
+    _plot_dc_mc_stat_hbt(device_variant, title, ref_dir_gc_osdi, hbt_fig_dir_osdi, show)
+
+def _plot_dc_mc_stat_hbt(device_variant, title, gc_ref_dir, output_dir, show):
+
     test_name = f"test_hbt_{device_variant}_mc_stat_typ"
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=7, engine="python").values
     ic_gc = data_gc[:, 1] * 1e6
     ic_gc = np.abs(ic_gc)
@@ -198,7 +223,7 @@ def plot_tb_dc_mc_stat_hbt(device_variant: str, title: str, show: bool = False):
     ax.set_title(title)
     ax.legend()
 
-    plt.savefig(hbt_fig_dir / f"{test_name}.png", dpi=300)
+    plt.savefig(output_dir / f"{test_name}.png", dpi=300)
 
     if show:
         plt.show()

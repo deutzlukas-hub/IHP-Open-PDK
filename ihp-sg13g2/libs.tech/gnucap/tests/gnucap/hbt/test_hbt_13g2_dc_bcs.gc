@@ -3,9 +3,8 @@ verilog
 `include ../../../models/corners/cornerHBT.va
 `include ./tb_dc_hbt_13g2.va
 
-// clamp initial voltage limits to improve HBT DC convergence. Gnucap expands
-// these bounds towards the accepted operating points during the sweep
-options vmin=-1.0 vmax=1.0
+// Limit the initial voltages and damp Newton updates for DC convergence.
+options vmin=-1.0 vmax=1.0 dampmax=0.7
 
 // instantiate best-case corner and testbench modules
 hbt_bcs corner_hbt();

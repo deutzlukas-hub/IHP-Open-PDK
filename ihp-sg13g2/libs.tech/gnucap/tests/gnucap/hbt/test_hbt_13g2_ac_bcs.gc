@@ -4,12 +4,13 @@ verilog
 `include ../../../models/corners/cornerHBT.va
 `include ./tb_ac_hbt_13g2.va
 
+// Start with tight voltage limits and damp updates to converge the DC bias point.
+options vmin=-0.1 vmax=0.1 dampmax=0.5
+
 hbt_bcs corner_hbt();
 tb_ac_hbt_13g2 tb(vc, vb);
 
 // run ac
-// Start with tight voltage limits to help convergence.
-options vmax = 0.1 vmin = -0.1
 dc
 options numdgt = 9
 print ac v(vc) v(vb)
