@@ -6,22 +6,30 @@ from dirs import tests_dir_gc, tests_dir_sp, fig_dir
 
 res_fig_dir = fig_dir / "resistor"
 res_fig_dir.mkdir(parents=True, exist_ok=True)
+res_fig_dir_osdi = res_fig_dir / "osdi"
+res_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
 
 ref_dir_gc = tests_dir_gc / "resistor" / "ref"
+ref_dir_gc_osdi = ref_dir_gc / "osdi"
 ref_dir_sp = tests_dir_sp / "resistor" / "ref"
 assert ref_dir_gc.exists()
 assert ref_dir_sp.exists()
 
 r3_cmc_res_variants = ['rsil', 'rhigh', 'rppd']
 
-def plot_tb_res_mc_stats(mc_trials ="", plot_sp = True, show = False):
+def plot_tb_res_mc_stats(mc_trials="", plot_sp=True, show=False):
 
     test_name = f'test_res_mc_stat{mc_trials}'
+    _plot_res_mc_stats(test_name, ref_dir_gc, res_fig_dir, plot_sp, show)
+    _plot_res_mc_stats(test_name, ref_dir_gc_osdi, res_fig_dir_osdi, plot_sp, show)
+
+def _plot_res_mc_stats(test_name, gc_ref_dir, output_dir, plot_sp, show):
+
     # Load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=4, engine="python").values
     # Load ngspice data
-    filepath_ngspice = ref_dir_sp / f'test_res_mc_stat{mc_trials}.sp.out'
+    filepath_ngspice = ref_dir_sp / (test_name + ".sp.out")
     data_sp = pd.read_csv(filepath_ngspice, sep=r'\s+').values
 
     assert data_gc.shape == data_sp.shape, f"data_gc.shape {data_gc.shape} unequal data_gc.shape {data_sp.shape}"
@@ -48,7 +56,7 @@ def plot_tb_res_mc_stats(mc_trials ="", plot_sp = True, show = False):
         ax = plt.subplot(gs[0, i])
         ax.set_title(res_variant, fontsize=13)
         # Plot resistance histogram
-        ax.hist(res_gc, bins=50, alpha=0.5, density=True, label='Gnucap')
+        ax.hist(res_gc, bins=50, alpha=0.5, density=True, label="Gnucap")
         ax.axvline(mean_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap Mean={mean_gc:.5f}")
         ax.axvline(mean_gc + std_gc, color='blue', linestyle=':', linewidth=1, label=f"Gnucap STD={std_gc:.5f}")
         ax.axvline(mean_gc - std_gc, color='blue', linestyle=':', linewidth=1)
@@ -65,18 +73,23 @@ def plot_tb_res_mc_stats(mc_trials ="", plot_sp = True, show = False):
 
     plt.suptitle(f'Global process variation', fontsize = 14)
     # Remove text annotations (moved to legend)
-    plt.savefig(res_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
 
     plt.close()
 
-def plot_tb_res_mc_mm(corner ='typ', mc_trials="", plot_sp = True, show = False):
+def plot_tb_res_mc_mm(corner='typ', mc_trials="", plot_sp=True, show=False):
 
     test_name = f'test_res_mc_mm{mc_trials}_{corner}'
+    _plot_res_mc_mm(test_name, corner, ref_dir_gc, res_fig_dir, plot_sp, show)
+    _plot_res_mc_mm(test_name, corner, ref_dir_gc_osdi, res_fig_dir_osdi, plot_sp, show)
+
+def _plot_res_mc_mm(test_name, corner, gc_ref_dir, output_dir, plot_sp, show):
+
     # Load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + '.gc.out')
+    filepath_gc = gc_ref_dir / (test_name + '.gc.out')
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=4, engine="python").values
     # Load ngspice data
     filepath_ngspice = ref_dir_sp / (test_name + '.sp.out')
@@ -147,7 +160,7 @@ def plot_tb_res_mc_mm(corner ='typ', mc_trials="", plot_sp = True, show = False)
         ax1.legend()
 
     plt.suptitle(f'Local Mismatch Histograms at {corner} Corner', fontsize = 14)
-    plt.savefig(res_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
