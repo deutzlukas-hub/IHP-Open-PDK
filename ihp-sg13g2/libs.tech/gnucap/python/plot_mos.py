@@ -91,8 +91,8 @@ def plot_mos_mc_stats(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, 
 
     vg_nmos_gc = data_gc[:, 1]
     vg_nmos_sp = data_sp[:, 1]
-    vg_pmos_gc = data_gc[:, 2]
-    vg_pmos_sp = data_sp[:, 2]
+    vg_pmos_gc = data_gc[:, 3]
+    vg_pmos_sp = data_sp[:, 3]
 
     mean_nmos_gc = np.mean(vg_nmos_gc)
     mean_nmos_sp = np.mean(vg_nmos_sp)
@@ -117,7 +117,8 @@ def plot_mos_mc_stats(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, 
     # Plot vg histogram for NMOS gnucap
     ax0.hist(vg_nmos_gc, bins=50, alpha=0.5, density=True, label='Gnucap', color='blue')
     ax0.axvline(mean_nmos_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap Mean={mean_nmos_gc:.5f}")
-    ax0.axvline(mean_nmos_gc + std_nmos_gc, color='blue', linestyle=':', linewidth=1,label=f"Gnucap STD={std_nmos_gc:.5f}")
+    ax0.axvline(mean_nmos_gc + std_nmos_gc, color='blue', linestyle=':', linewidth=1,
+                label=f"Gnucap STD={std_nmos_gc:.5f}")
     ax0.axvline(mean_nmos_gc - std_nmos_gc, color='blue', linestyle=':', linewidth=1)
 
     if plot_sp:
@@ -130,10 +131,11 @@ def plot_mos_mc_stats(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, 
     ax0.set_ylabel('Probability Density', fontsize=16)
     ax0.legend()
 
-    # Plot vg histogram for NMOS gnucap
+    # Plot vg histogram for PMOS gnucap
     ax1.hist(vg_pmos_gc, bins=50, alpha=0.5, density=True, label='Gnucap', color='blue')
     ax1.axvline(mean_pmos_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap Mean={mean_pmos_gc:.5f}")
-    ax1.axvline(mean_pmos_gc + std_pmos_gc, color='blue', linestyle=':', linewidth=1,label=f"Gnucap STD={std_pmos_gc:.5f}")
+    ax1.axvline(mean_pmos_gc + std_pmos_gc, color='blue', linestyle=':', linewidth=1,
+                label=f"Gnucap STD={std_pmos_gc:.5f}")
     ax1.axvline(mean_pmos_gc - std_pmos_gc, color='blue', linestyle=':', linewidth=1)
 
     if plot_sp:
@@ -219,7 +221,8 @@ def plot_mos_mc_mm(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, sho
     # NMOS
     ax00.hist(vg1_nmos_gc, bins=50, density=True, alpha=0.5, color='blue')
     ax00.axvline(mean_nmos_gc, color='blue', linestyle='dashed', linewidth=1, label=f"Gnucap Mean={mean_nmos_gc:.5f}")
-    ax00.axvline(mean_nmos_gc + std_nmos_gc, color='blue', linestyle='dotted', linewidth=1, label=f"Gnucap STD={std_nmos_gc:.5f}")
+    ax00.axvline(mean_nmos_gc + std_nmos_gc, color='blue', linestyle='dotted', linewidth=1,
+                 label=f"Gnucap STD={std_nmos_gc:.5f}")
     ax00.axvline(mean_nmos_gc - std_nmos_gc, color='blue', linestyle='dotted', linewidth=1)
 
     if plot_sp:
@@ -233,8 +236,10 @@ def plot_mos_mc_mm(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, sho
     ax00.legend()
 
     ax10.hist(mm_nmos_gc, bins=50, density=True, alpha=0.5, color='blue')
-    ax10.axvline(mean_mm_nmos_gc, color='blue', linestyle='dashed', linewidth=1, label=f"Gnucap Mean={mean_mm_nmos_gc:.5f}")
-    ax10.axvline(mean_mm_nmos_gc + std_mm_nmos_gc, color='blue', linestyle='dotted', linewidth=1, label=f"Gnucap STD={std_mm_nmos_gc:.5f}")
+    ax10.axvline(mean_mm_nmos_gc, color='blue', linestyle='dashed', linewidth=1,
+                 label=f"Gnucap Mean={mean_mm_nmos_gc:.5f}")
+    ax10.axvline(mean_mm_nmos_gc + std_mm_nmos_gc, color='blue', linestyle='dotted', linewidth=1,
+                 label=f"Gnucap STD={std_mm_nmos_gc:.5f}")
     ax10.axvline(mean_mm_nmos_gc - std_mm_nmos_gc, color='blue', linestyle='dotted', linewidth=1)
 
     if plot_sp:
@@ -243,14 +248,15 @@ def plot_mos_mc_mm(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, sho
         ax10.axvline(mean_mm_nmos_sp + std_mm_nmos_sp, color='orange', linestyle='dotted', linewidth=1, label=f"Ngspice STD={std_mm_nmos_sp:.5f}")
         ax10.axvline(mean_mm_nmos_sp - std_mm_nmos_sp, color='orange', linestyle='dotted', linewidth=1)
 
-    ax10.set_xlabel(r'$2 \frac{V_1(g) - V_2(g)}{V_1(g) - V_2(g)}$ [%]', fontsize=16)
+    ax10.set_xlabel(r'$2 \frac{V_1(g) - V_2(g)}{V_1(g) + V_2(g)}$ [%]', fontsize=16)
     ax10.set_ylabel('Probability Density', fontsize=16)
     ax10.legend()
 
     # PMOS
     ax01.hist(vg1_pmos_gc, bins=50, density=True, alpha=0.5, color='blue')
     ax01.axvline(mean_pmos_gc, color='blue', linestyle='dashed', linewidth=1, label=f"Gnucap Mean={mean_pmos_gc:.5f}")
-    ax01.axvline(mean_pmos_gc + std_pmos_gc, color='blue', linestyle='dotted', linewidth=1, label=f"Gnucap STD={std_pmos_gc:.5f}")
+    ax01.axvline(mean_pmos_gc + std_pmos_gc, color='blue', linestyle='dotted', linewidth=1,
+                 label=f"Gnucap STD={std_pmos_gc:.5f}")
     ax01.axvline(mean_pmos_gc - std_pmos_gc, color='blue', linestyle='dotted', linewidth=1)
 
     if plot_sp:
@@ -264,17 +270,19 @@ def plot_mos_mc_mm(test_name, ref_dir_gc, ref_dir_sp, fig_dir, plot_sp=True, sho
     ax01.legend()
 
     ax11.hist(mm_pmos_gc, bins=50, density=True, alpha=0.5, color='blue')
-    ax11.axvline(mean_mm_pmos_gc, color='blue', linestyle='dashed', linewidth=1, label=f"Gnucap Mean={mean_mm_pmos_gc:.5f}")
-    ax11.axvline(mean_mm_pmos_gc + std_mm_pmos_gc, color='blue', linestyle='dotted', linewidth=1, label=f"Gnucap STD={std_mm_pmos_gc:.5f}")
+    ax11.axvline(mean_mm_pmos_gc, color='blue', linestyle='dashed', linewidth=1,
+                 label=f"Gnucap Mean={mean_mm_pmos_gc:.5f}")
+    ax11.axvline(mean_mm_pmos_gc + std_mm_pmos_gc, color='blue', linestyle='dotted', linewidth=1,
+                 label=f"Gnucap STD={std_mm_pmos_gc:.5f}")
     ax11.axvline(mean_mm_pmos_gc - std_mm_pmos_gc, color='blue', linestyle='dotted', linewidth=1)
 
     if plot_sp:
         ax11.hist(mm_pmos_sp, bins=50, density=True, alpha=0.5, color='orange')
-        ax11.axvline(mean_mm_pmos_sp, color='orange', linestyle='dashed', linewidth=1, label=f"Ngspice Mean: {mean_mm_nmos_sp:.5f}")
+        ax11.axvline(mean_mm_pmos_sp, color='orange', linestyle='dashed', linewidth=1, label=f"Ngspice Mean: {mean_mm_pmos_sp:.5f}")
         ax11.axvline(mean_mm_pmos_sp + std_mm_pmos_sp, color='orange', linestyle='dotted', linewidth=1, label=f"Ngspice STD={std_mm_nmos_sp:.5f}")
         ax11.axvline(mean_mm_pmos_sp - std_mm_pmos_sp, color='orange', linestyle='dotted', linewidth=1)
 
-    ax11.set_xlabel(r'$2 \frac{V_1(g) - V_2(g)}{V_1(g) - V_2(g)}$ [%]', fontsize=16)
+    ax11.set_xlabel(r'$2 \frac{V_1(g) - V_2(g)}{V_1(g) + V_2(g)}$ [%]', fontsize=16)
     ax11.set_ylabel('Probability Density', fontsize=16)
     ax11.legend()
 
@@ -300,7 +308,7 @@ def plot_mos_inv(test_name, title, ref_dir_gc, ref_dir_sp, fig_dir, show=False):
     vin_gc, vout_gc, idd_gc = data_gc[:, 0], data_gc[:, 1], data_gc[:, 2]
     vin_sp, vout_sp, idd_sp = data_sp[:, 0], data_sp[:, 1], data_sp[:, 2]
 
-    assert np.allclose(vin_gc, vin_sp), "v(in) mismatch between gnucap and ngspice datasets"
+    assert np.allclose(vin_gc, vin_sp), "v(in) mismatch between Gnucap and Ngspice datasets"
 
     # Plotting setup
     plt.figure(figsize=(10, 8))
@@ -314,17 +322,17 @@ def plot_mos_inv(test_name, title, ref_dir_gc, ref_dir_sp, fig_dir, show=False):
 
     plt.suptitle(title, fontsize=14)
 
-    ax00.plot(vin_gc, vout_gc, ls='-', color="blue" , label="Gnucap")
+    ax00.plot(vin_gc, vout_gc, ls='-', color="blue", label="Gnucap")
     ax00.plot(vin_sp, vout_sp, ls='--', color='k', label="Ngspice")
     ax00.set_ylabel("V(out) [V]", fontsize=12)
     ax00.legend()
 
-    ax01.plot(vin_gc, -idd_gc, ls='-', color="red"  , label="Gnucap")
+    ax01.plot(vin_gc, -idd_gc, ls='-', color="red", label="Gnucap")
     ax01.plot(vin_sp, -idd_sp, ls='--', color='k', label="Ngspice")
     ax01.set_ylabel("I(DD) [A]", fontsize=12)
     ax01.legend()
 
-    rel_abs_err = pointwise_rel_err(vout_gc, vout_sp)
+    rel_abs_err = pointwise_rel_err(vout_sp, vout_gc)
     ax10.semilogy(vin_gc, rel_abs_err, ls='-', color='k')
     ax10.set_xlabel("V(in) [V]", fontsize=12)
     ax10.set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=14)
