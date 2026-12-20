@@ -4,6 +4,8 @@ include ../../../models/corners/cornerCAP.va
 include ./tb_cap_parasitic.va
 
 options method=gear
+// Tighten load tolerance to make capacitors reach steady state
+options loadtol=1e-5
 
 // instantiate typical corner and testbench module
 cap_typ corner_cap();

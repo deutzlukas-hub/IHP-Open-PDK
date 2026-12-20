@@ -6,8 +6,11 @@ from dirs import tests_dir_gc, tests_dir_sp, fig_dir
 
 cap_fig_dir = fig_dir / "capacitor"
 cap_fig_dir.mkdir(parents=True, exist_ok=True)
+cap_fig_dir_osdi = cap_fig_dir / "osdi"
+cap_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
 
 ref_dir_gc = tests_dir_gc / "capacitor" / "ref"
+ref_dir_gc_osdi = ref_dir_gc / "osdi"
 assert ref_dir_gc.exists()
 
 ref_dir_sp = tests_dir_sp / "capacitor" / "ref"
@@ -84,10 +87,15 @@ def parse_ac_data_gc(filepath_gc):
 
 def plot_tb_cap_cutoff(corner, show=False):
 
+    _plot_cap_cutoff(corner, ref_dir_gc, cap_fig_dir, show)
+    _plot_cap_cutoff(corner, ref_dir_gc_osdi, cap_fig_dir_osdi, show)
+
+def _plot_cap_cutoff(corner, gc_ref_dir, output_dir, show):
+
     test_name = f'test_cap_ac_cutoff_{corner}'
 
     # Load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skiprows=2, skipfooter=4, engine='python').values
 
     # Load ngspice data
@@ -131,7 +139,8 @@ def plot_tb_cap_cutoff(corner, show=False):
 
     # Mark cutoff frequency for vout1
     ax1.axhline(y=cutoff_level, color='cyan', linestyle='--', linewidth=1.5, label=f'-3dB level = 0.707')
-    ax1.axvline(x=f_cutoff_cmim_gc, color='r', linestyle='-', linewidth=2.0, label=f'Gnucap fcut = {f_cutoff_cmim_gc / 1e6:.3f} MHz')
+    ax1.axvline(x=f_cutoff_cmim_gc, color='r', linestyle='-', linewidth=2.0,
+                 label=f'Gnucap fcut = {f_cutoff_cmim_gc / 1e6:.3f} MHz')
     ax1.axvline(x=f_cutoff_cmim_sp, color='k', linestyle='--', linewidth=1.5,label=f'Ngspice fcut = {f_cutoff_cmim_sp / 1e6:.3f} MHz')
 
     # Mark cutoff point for vout1
@@ -157,7 +166,8 @@ def plot_tb_cap_cutoff(corner, show=False):
 
     # Mark cutoff frequency for vout2
     ax2.axhline(y=cutoff_level, color='cyan', linestyle='--', linewidth=1.5, label=f'-3dB level = 0.707')
-    ax2.axvline(x=f_cutoff_rfcmim_gc, color='r', linestyle='-', linewidth=2.0, label=f'Gnucap fcut = {f_cutoff_rfcmim_gc / 1e6:.3f} MHz')
+    ax2.axvline(x=f_cutoff_rfcmim_gc, color='r', linestyle='-', linewidth=2.0,
+                 label=f'Gnucap fcut = {f_cutoff_rfcmim_gc / 1e6:.3f} MHz')
     ax2.axvline(x=f_cutoff_rfcmim_sp, color='k', linestyle='--', linewidth=1.5, label=f'Ngspice fcut = {f_cutoff_rfcmim_sp / 1e6:.3f} MHz')
     # Mark cutoff point for vout2
     ax2.plot(f_cutoff_rfcmim_gc, cutoff_level, 'ro', markersize=8)
@@ -178,7 +188,7 @@ def plot_tb_cap_cutoff(corner, show=False):
 
     # Save figure
     plt.tight_layout()
-    plt.savefig(cap_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
@@ -187,12 +197,17 @@ def plot_tb_cap_cutoff(corner, show=False):
 
     return
 
-def plot_tb_cap_cutoff_mc_stat(plot_sp = True, show=False):
+def plot_tb_cap_cutoff_mc_stat(plot_sp=True, show=False):
 
-    test_name = f'test_cap_mc_stat_cutoff'
+    _plot_cap_cutoff_mc_stat(ref_dir_gc, cap_fig_dir, plot_sp, show)
+    _plot_cap_cutoff_mc_stat(ref_dir_gc_osdi, cap_fig_dir_osdi, plot_sp, show)
+
+def _plot_cap_cutoff_mc_stat(gc_ref_dir, output_dir, plot_sp, show):
+
+    test_name = 'test_cap_mc_stat_cutoff'
 
     # load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = parse_ac_data_gc(filepath_gc)
     C1_arr_gc = data_gc["C1"].to_numpy(copy=True)
     C2_arr_gc = data_gc["C2"].to_numpy(copy=True)
@@ -221,10 +236,15 @@ def plot_tb_cap_cutoff_mc_stat(plot_sp = True, show=False):
     # Plot capatitance histogram and stats
 
     # Gnucap
-    ax0.hist(C_arr_gc, bins=50, alpha=0.5, color = "blue", density=True, label='Gnucap')
-    ax0.axvline(mean_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap C Mean={mean_gc:.5f}")
-    ax0.axvline(mean_gc + std_gc, color='blue', linestyle=':', linewidth=1, label=f"Gnucap C STD={std_gc:.5f}")
-    ax0.axvline(mean_gc - std_gc, color='blue', linestyle=':', linewidth=1)
+    if np.ptp(C_arr_gc) == 0:
+        ax0.axvline(mean_gc, color='blue', linestyle='--', linewidth=1,
+                    label=f"Gnucap C={mean_gc:.5f} (zero variation)")
+    else:
+        ax0.hist(C_arr_gc, bins=50, alpha=0.5, color="blue", density=True, label="Gnucap")
+        ax0.axvline(mean_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap C Mean={mean_gc:.5f}")
+        ax0.axvline(mean_gc + std_gc, color='blue', linestyle=':', linewidth=1,
+                    label=f"Gnucap C STD={std_gc:.5f}")
+        ax0.axvline(mean_gc - std_gc, color='blue', linestyle=':', linewidth=1)
     if plot_sp: # Ngspice
         ax0.hist(C_arr_sp, bins=50, alpha=0.5, color = "orange", density=True, label='Ngspice')
         ax0.axvline(mean_sp, color='orange', linestyle='--', linewidth=1, label=f"Ngspice C Mean={mean_sp:.5f}")
@@ -239,7 +259,7 @@ def plot_tb_cap_cutoff_mc_stat(plot_sp = True, show=False):
     ax0.legend(fontsize=10)  # Add legend
 
     plt.suptitle(f'cap_cmim global process variation ', fontsize=14)
-    plt.savefig(cap_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
@@ -248,10 +268,15 @@ def plot_tb_cap_cutoff_mc_stat(plot_sp = True, show=False):
 
 def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
 
+    _plot_cap_cutoff_mc_mm(corner, ref_dir_gc, cap_fig_dir, plot_sp, show)
+    _plot_cap_cutoff_mc_mm(corner, ref_dir_gc_osdi, cap_fig_dir_osdi, plot_sp, show)
+
+def _plot_cap_cutoff_mc_mm(corner, gc_ref_dir, output_dir, plot_sp, show):
+
     test_name = f'test_cap_mc_mm_cutoff_{corner}'
 
     # Load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = parse_ac_data_gc(filepath_gc)
     C1_arr_gc = data_gc["C1"].to_numpy(copy=True)
     C2_arr_gc = data_gc["C2"].to_numpy(copy=True)
@@ -271,8 +296,8 @@ def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
     # Compute statistics
     mean_gc = np.mean(C1_arr_gc)
     mean_sp = np.mean(C1_arr_sp)
-    std_gc = np.std(C2_arr_gc)
-    std_sp = np.std(C2_arr_sp)
+    std_gc = np.std(C1_arr_gc)
+    std_sp = np.std(C1_arr_sp)
 
     # Mismatch metric
     mm_gc = 200 * (C1_arr_gc - C2_arr_gc) / (C1_arr_gc + C2_arr_gc)
@@ -294,7 +319,7 @@ def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
     # Plot capacitancce histogram and stats
 
     # Gnucap
-    ax0.hist(C1_arr_gc, bins=50, color = "blue", alpha=0.5, density=True, label='Gnucap')
+    ax0.hist(C1_arr_gc, bins=50, color = "blue", alpha=0.5, density=True, label="Gnucap")
     ax0.axvline(mean_gc, color='blue', linestyle='--', linewidth=1, label=f"Gnucap C Mean={mean_gc:.5f}")
     ax0.axvline(mean_gc + std_gc, color='blue', linestyle=':', linewidth=1, label=f"Gnucap C STD={std_gc:.5f}")
     ax0.axvline(mean_gc - std_gc, color='blue', linestyle=':', linewidth=1)
@@ -313,7 +338,8 @@ def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
     # Gnucap
     ax1.hist(mm_gc, bins=50, density=True, alpha=0.5, color='blue')
     ax1.axvline(mean_mm_gc, color='blue', linestyle='dashed', linewidth=1, label=f"Gnucap MM Mean={mean_mm_gc:.5f}")
-    ax1.axvline(mean_mm_gc + std_mm_gc, color='blue', linestyle='dotted', linewidth=1, label=f"Gnucap MM STD={std_mm_gc:.5f}")
+    ax1.axvline(mean_mm_gc + std_mm_gc, color='blue', linestyle='dotted', linewidth=1,
+                label=f"Gnucap MM STD={std_mm_gc:.5f}")
     ax1.axvline(mean_mm_gc - std_mm_gc, color='blue', linestyle='dotted', linewidth=1)
     if plot_sp: # Ngspcie
         ax1.hist(mm_sp, bins=50, density=True, alpha=0.5, color='orange')
@@ -323,7 +349,7 @@ def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
 
 
     plt.suptitle(f'Local Mismatch Histograms at {corner} Corner', fontsize = 14)
-    plt.savefig(cap_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
@@ -333,10 +359,15 @@ def plot_tb_cap_cutoff_mc_mm(corner, plot_sp=True, show=False):
 
 def plot_tb_cparasitic(corner, plot_sp=True, show=False):
 
+    _plot_cparasitic(corner, ref_dir_gc, cap_fig_dir, show)
+    _plot_cparasitic(corner, ref_dir_gc_osdi, cap_fig_dir_osdi, show)
+
+def _plot_cparasitic(corner, gc_ref_dir, output_dir, show):
+
     test_name = f'test_cap_tran_parasitic_{corner}'
 
     # Load gnucap data
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     data_gc = pd.read_csv(filepath_gc, sep=r'\s+', skipfooter=7, engine='python').values
 
     # Load ngspice data
@@ -367,7 +398,7 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
 
     # Plot voltage v1 over time in ax0
     ax0.set_title('Cnom=100 fF', fontsize = 12)
-    l1, = ax0.plot(t_gc, v_c1_gc, color='blue', linewidth=2.0, label = 'Gnucap')
+    l1, = ax0.plot(t_gc, v_c1_gc, color='blue', linewidth=2.0, label="Gnucap")
     ax0.plot(t_sp, v_c1_sp, color='k', linestyle='--')
     ax0.plot(t_gc, v_pulse, linestyle='--', color='grey', alpha=0.5)
     ax0.set_ylabel('Voltage [V]', fontsize = 12)
@@ -377,7 +408,7 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
 
     # Plot voltage v2 over time in ax1
     ax1.set_title('Cnom=5 pF', fontsize=12)
-    l2, = ax1.plot(t_gc, v_c2_gc, color='green', linewidth=2.0, label = 'Gnucap')
+    l2, = ax1.plot(t_gc, v_c2_gc, color='green', linewidth=2.0, label="Gnucap")
     ax1.plot(t_sp, v_c2_sp, color='k', linestyle='--')
     ax1.plot(t_gc, v_pulse, linestyle='--', color='grey', alpha=0.5)
 
@@ -386,7 +417,7 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
 
     # Plot voltage v3 over time in ax2
     ax2.set_title('Cnom=10 pF', fontsize=12)
-    l3, = ax2.plot(t_gc, v_c3_gc, color='red', linewidth=2.0, label = 'Gnucap')
+    l3, = ax2.plot(t_gc, v_c3_gc, color='red', linewidth=2.0, label="Gnucap")
     l4, = ax2.plot(t_sp, v_c3_sp, color='k', linestyle='--', label = 'Ngspice')
     l5, = ax2.plot(t_gc, v_pulse, linestyle='--', color='grey', alpha=0.5, label='VPulse')
     ax2.set_xlabel('Time [us]',  fontsize = 12)
@@ -397,7 +428,7 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
     ax2.legend(handles=handles, loc='upper center', bbox_to_anchor=(0.5, -0.2), fontsize=10, ncol=len(handles))
 
     ceffs = { 'typ': ['100 fF', '5 pF', '10 pF'],
-             'bcs': ['0.9 fF', '4.5 pF', '9 pF'],
+             'bcs': ['90 fF', '4.5 pF', '9 pF'],
              'wcs': ['110 fF', '5.5 pF', '11 pF']
     }
     taus = {
@@ -425,7 +456,7 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
             bbox=dict(boxstyle='round', facecolor='white', alpha=0.8)
         )
 
-    plt.savefig(cap_fig_dir / (test_name + '.png'), dpi=300)
+    plt.savefig(output_dir / (test_name + '.png'), dpi=300)
 
     if show:
         plt.show()
@@ -435,10 +466,10 @@ def plot_tb_cparasitic(corner, plot_sp=True, show=False):
 
 def main():
 
-    # for corner in['typ', 'bcs', 'wcs']:
-        # plot_tb_cap_cutoff(corner)
-        # plot_tb_cap_cutoff_mc_mm(corner)
-        # plot_tb_cparasitic(corner)
+    for corner in['typ', 'bcs', 'wcs']:
+        plot_tb_cap_cutoff(corner)
+        plot_tb_cap_cutoff_mc_mm(corner)
+        plot_tb_cparasitic(corner)
 
     plot_tb_cap_cutoff_mc_stat()
 
