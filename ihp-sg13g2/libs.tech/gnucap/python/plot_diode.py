@@ -15,11 +15,20 @@ ref_dir_sp = tests_dir_sp / "diode" / "ref"
 assert ref_dir_gc.exists()
 assert ref_dir_sp.exists()
 
+
 def plot_test_dio_antenna_dc(show: bool = False) -> None:
+    test_name = "test_dio_antenna_dc"
+    _plot_antenna_dc(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show)
 
-    test_name = f"test_dio_antenna_dc"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_antenna_dc(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show)
 
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+
+def _plot_antenna_dc(test_name, gc_ref_dir, output_dir, gc_label, show):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     filepath_sp = ref_dir_sp / (test_name + ".sp.out")
 
     data_gc_str = filter_data(filepath_gc, ("parameter"))
@@ -46,7 +55,7 @@ def plot_test_dio_antenna_dc(show: bool = False) -> None:
     ax00.set_title("dantenna", fontsize=16)
     ax01.set_title("dpantenna", fontsize=16)
 
-    ax00.plot(v_gc, i1_gc, "-", color="b", linewidth=2, label="Gnucap")
+    ax00.plot(v_gc, i1_gc, "-", color="b", linewidth=2, label=gc_label)
     ax00.plot(v_sp, i1_sp, "--", color="k", linewidth=1.5, label="ngspice")
     ax00.set_ylabel(r"I [$\mu$A]", fontsize=12)
     ax00.set_xlabel("Bias voltage [V]", fontsize=12)
@@ -61,7 +70,7 @@ def plot_test_dio_antenna_dc(show: bool = False) -> None:
     ax10.set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=12)
     ax10.grid(True, alpha=0.3)
 
-    ax01.plot(v_gc, i2_gc, "-", color="r", linewidth=2, label="Gnucap")
+    ax01.plot(v_gc, i2_gc, "-", color="r", linewidth=2, label=gc_label)
     ax01.plot(v_sp, i2_sp, "--", color="k", linewidth=1.5, label="ngspice")
     ax01.set_ylabel(r"I [$\mu$A]", fontsize=12)
     ax01.set_xlabel("Bias voltage [V]", fontsize=12)
@@ -74,18 +83,27 @@ def plot_test_dio_antenna_dc(show: bool = False) -> None:
     ax11.set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=12)
     ax11.grid(True, alpha=0.3)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()
 
     plt.close()
 
+
 def plot_test_dio_antenna_temp(show: bool = False) -> None:
+    test_name = "test_dio_antenna_temp"
+    _plot_antenna_temp(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show)
 
-    test_name = f"test_dio_antenna_temp"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_antenna_temp(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show)
 
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+
+def _plot_antenna_temp(test_name, gc_ref_dir, output_dir, gc_label, show):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     filepath_sp = ref_dir_sp / (test_name + ".sp.out")
 
     data_gc_str = filter_data(filepath_gc, ("parameter"))
@@ -114,14 +132,14 @@ def plot_test_dio_antenna_temp(show: bool = False) -> None:
     ax00.set_title("dantenna", fontsize=16)
     ax01.set_title("dpantenna", fontsize=16)
 
-    ax00.plot(temp_gc, vd_gc, "-", color="b", linewidth=2, label="Gnucap")
+    ax00.plot(temp_gc, vd_gc, "-", color="b", linewidth=2, label=gc_label)
     ax00.plot(temp_sp, vd_sp, "--", color="k", linewidth=1.5, label="ngspice")
     ax00.set_ylabel("V [V]", fontsize=12)
     ax00.set_xlabel("Temperature [°C]", fontsize=12)
     ax00.grid(True, alpha=0.3)
     ax00.legend()
 
-    ax01.plot(temp_gc, vdp_gc, "-", color="r", linewidth=2, label="Gnucap")
+    ax01.plot(temp_gc, vdp_gc, "-", color="r", linewidth=2, label=gc_label)
     ax01.plot(temp_sp, vdp_sp, "--", color="k", linewidth=1.5, label="ngspice")
     ax01.set_ylabel("V [V]", fontsize=12)
     ax01.set_xlabel("Temperature [°C]", fontsize=12)
@@ -140,18 +158,27 @@ def plot_test_dio_antenna_temp(show: bool = False) -> None:
     ax11.set_xlabel("Temperature [°C]", fontsize=12)
     ax11.grid(True, alpha=0.3)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()
 
     plt.close()
 
+
 def plot_test_dio_isolbox_dc(show: bool = False) -> None:
+    test_name = "test_dio_isolbox_dc"
+    _plot_isolbox_dc(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show)
 
-    test_name = f"test_dio_isolbox_dc"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_isolbox_dc(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show)
 
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+
+def _plot_isolbox_dc(test_name, gc_ref_dir, output_dir, gc_label, show):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     filepath_sp = ref_dir_sp / (test_name + ".sp.out")
 
     data_gc_str = filter_data(filepath_gc, ("parameter", "open circuit", "#"))
@@ -175,7 +202,7 @@ def plot_test_dio_isolbox_dc(show: bool = False) -> None:
 
     plt.suptitle(f"Isolbox I-V curve", fontsize=14, y=1.0)
 
-    ax0.plot(ibias_gc, viso_gc, "-", color="blue", linewidth=2, label="Gnucap")
+    ax0.plot(ibias_gc, viso_gc, "-", color="blue", linewidth=2, label=gc_label)
     ax0.plot(ibias_sp, viso_sp, "--", color="orange", linewidth=1, label="ngspice")
     ax0.set_ylabel("V [V]", fontsize=12)
     ax0.set_xlabel(r"I(bias) [mA]", fontsize=12)
@@ -189,7 +216,7 @@ def plot_test_dio_isolbox_dc(show: bool = False) -> None:
     ax1.set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=14)
     ax1.grid(True, alpha=0.3)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()
@@ -198,10 +225,18 @@ def plot_test_dio_isolbox_dc(show: bool = False) -> None:
 
 
 def plot_test_dio_schottky_dc(show: bool = False) -> None:
+    test_name = "test_dio_schottky_dc"
+    _plot_schottky_dc(test_name, ref_dir_gc, diode_fig_dir, "Gnucap", show)
 
-    test_name = f"test_dio_schottky_dc"
+    ref_dir_gc_osdi = ref_dir_gc / "osdi"
+    if (ref_dir_gc_osdi / (test_name + ".gc.out")).is_file():
+        diode_fig_dir_osdi = diode_fig_dir / "osdi"
+        diode_fig_dir_osdi.mkdir(parents=True, exist_ok=True)
+        _plot_schottky_dc(test_name, ref_dir_gc_osdi, diode_fig_dir_osdi, "Gnucap (OSDI)", show)
 
-    filepath_gc = ref_dir_gc / (test_name + ".gc.out")
+
+def _plot_schottky_dc(test_name, gc_ref_dir, output_dir, gc_label, show):
+    filepath_gc = gc_ref_dir / (test_name + ".gc.out")
     filepath_sp = ref_dir_sp / (test_name + ".sp.out")
 
     data_gc_str = filter_data(filepath_gc,
@@ -226,7 +261,7 @@ def plot_test_dio_schottky_dc(show: bool = False) -> None:
 
     plt.suptitle(f"Schottky diode V-I curve", fontsize=14, y=1.0)
 
-    ax0.plot(is_gc, vd_gc, "-",  color="blue", linewidth=2, label="Gnucap")
+    ax0.plot(is_gc, vd_gc, "-", color="blue", linewidth=2, label=gc_label)
     ax0.plot(is_sp, vd_sp, "--", color="orange", linewidth=1, label="ngspice")
     ax0.set_ylabel("$V_D$ [V]", fontsize=12)
     ax1.set_xlabel("Source current I [mA]", fontsize=12)
@@ -240,7 +275,7 @@ def plot_test_dio_schottky_dc(show: bool = False) -> None:
     ax1.set_ylabel(r"$\varepsilon_{\mathrm{rel}}$", fontsize=14)
     ax1.grid(True, alpha=0.3)
 
-    plt.savefig(diode_fig_dir / (test_name + ".png"), dpi=300)
+    plt.savefig(output_dir / (test_name + ".png"), dpi=300)
 
     if show:
         plt.show()

@@ -1,3 +1,6 @@
+verilog
+
+#ifndef LOAD_PARAMSETS_AS_OSDI
 load models/ngspice46/dio.so
 
 spice
@@ -7,11 +10,18 @@ spice
 .include ../../../models/paramsets/diode_isolbox_dpwdnw.lib
 
 .verilog
+#endif
 
 `include ./tb_dio_isolbox_dc.va
 
 // Damp Newton updates so Gnucap finds the correct nwell bias.
 options dampmax=0.5
+#ifdef LOAD_PARAMSETS_AS_OSDI
+// Allow more iterations for the first bias point in breakdown.
+// sp_diode.va keeps limiting the sidewall voltage after the
+// terminal voltages settle.
+options itl1=700
+#endif
 
 parameter real ib = 0.0;
 

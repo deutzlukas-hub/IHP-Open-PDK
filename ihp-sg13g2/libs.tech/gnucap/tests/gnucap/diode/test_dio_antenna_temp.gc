@@ -1,3 +1,6 @@
+verilog
+
+#ifndef LOAD_PARAMSETS_AS_OSDI
 load models/ngspice46/dio.so
 
 spice
@@ -7,6 +10,7 @@ spice
 .include ../../../models/paramsets/diode_dpantenna.lib
 
 .verilog
+#endif
 
 `include ./tb_dio_antenna_temp.va
 

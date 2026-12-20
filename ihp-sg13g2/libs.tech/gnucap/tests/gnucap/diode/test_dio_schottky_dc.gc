@@ -1,4 +1,8 @@
+verilog
+
 load vams/resistor.so
+
+#ifndef LOAD_PARAMSETS_AS_OSDI
 load models/ngspice46/dio.so
 load models/ngspice46/bjt.so
 
@@ -8,6 +12,7 @@ spice
 .include ../../../models/paramsets/sg13g2_dschottky_nbl1.lib
 
 .verilog
+#endif
 
 `include ../../../models/corners/cornerDIO.va
 `include ./tb_dio_schottky_dc.va
