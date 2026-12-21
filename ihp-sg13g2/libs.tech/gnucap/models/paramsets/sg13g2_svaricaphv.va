@@ -32,8 +32,9 @@
 
 (* desc="SG13G2 High-Voltage MOS SVaricap paramset without mismatch" *)
 paramset sg13g2_hv_svaricap_psp mosvar;
+    // Spell out the inclusive length bounds to avoid unit-suffix rounding in OpenVAF.
     (* desc = "Channel length", units = "m", type = "instance" *)
-    parameter real l = 600n from [300n:800n];
+    parameter real l = 600n from [3.0e-7:8.0e-7];
     (* desc = "Channel width", units = "m", type = "instance" *)
     parameter real w = 3.74u from [3.74u:9.74u];
     (* desc = "Temperature offset relative to ambient", units = "K", type = "instance" *)
@@ -109,7 +110,7 @@ endparamset
 (* desc="SG13G2 High-Voltage MOS SVaricap paramset with mismatch" *)
 paramset sg13g2_hv_svaricap_psp mosvar;
     (* desc = "Channel length", units = "m", type = "instance" *)
-    parameter real l = 600n from [300n:800n];
+    parameter real l = 600n from [3.0e-7:8.0e-7];
     (* desc = "Channel width", units = "m", type = "instance" *)
     parameter real w = 3.74u from [3.74u:9.74u];
     (* desc = "Temperature offset relative to ambient", units = "K", type = "instance" *)

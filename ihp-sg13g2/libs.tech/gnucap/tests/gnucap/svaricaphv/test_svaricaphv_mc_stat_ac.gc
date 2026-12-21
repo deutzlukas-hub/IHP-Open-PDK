@@ -1,4 +1,8 @@
+verilog
+
 load vams/vsine.so
+
+#ifndef LOAD_PARAMSETS_AS_OSDI
 load models/ngspice46/dio.so
 
 spice
@@ -6,6 +10,7 @@ spice
 .include ../../../models/paramsets/diode_dsubw.lib
 
 .verilog
+#endif
 
 `include ../../../models/corners/cornerSVARICAPHV.va
 `include ./tb_svaricaphv_ac.va
