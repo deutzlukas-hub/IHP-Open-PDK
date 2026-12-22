@@ -20,6 +20,13 @@ Follow them; this file only adds what an agent needs while editing.
 - Files under `libs.ref/**` (GDS, CDL, LEF, LIB, Verilog) and device
   models under `libs.tech/*/models` are foundry data. Do not edit their
   values; only move or rename them when a rule requires it.
+  - **SG13G2 Gnucap exception:** When explicitly asked to synchronize
+    device libraries, update derived Verilog-A corners, paramsets, and
+    wrappers under `ihp-sg13g2/libs.tech/gnucap/models/` to match the
+    corresponding checked-in `ihp-sg13g2/libs.tech/ngspice/models/` cards.
+    Keep the source cards unchanged. Cite the source file and upstream
+    commit for each correction. Rebuild affected plugins, compare the
+    results with Ngspice, and refresh only verified Gnucap references.
 - `versions.txt` pins the tool versions for the whole repository. Do not
   change it as a side effect of another change.
 - Submodules (`.gitmodules`) are bumped in their own commit. Do not
