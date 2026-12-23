@@ -59,9 +59,4 @@ module cap_typ_stat();
     localparam real cap_cpara = $rdist_normal(seed + 2, cap_cpara_nom, cap_cpara_sig, "global");
 endmodule
 
-(* desc = "capacitor mismatch parameters" *)
-module cap_mm();
-    localparam real cap_carea_mm = $rdist_normal(1, 1, 0.01, "instance");
-endmodule
-
 // `endif

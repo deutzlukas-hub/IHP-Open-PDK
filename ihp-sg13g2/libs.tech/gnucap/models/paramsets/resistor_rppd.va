@@ -131,6 +131,13 @@ paramset rppd r3_cmc
     localparam real rqrc = 4.5e-6;
     localparam real rz = rzspec / w - (postsim > 0) * rqrc / w;
 
+    (* type = "instance" *)
+    localparam real rsh_mm = $rdist_normal(1, 0.0, 1.0, "instance");
+    (* type = "instance" *)
+    localparam real w_mm   = $rdist_normal(2, 0.0, 1.0, "instance");
+    (* type = "instance" *)
+    localparam real l_mm   = $rdist_normal(3, 0.0, 1.0, "instance");
+
     .l = leff;
     .w = weff;
     .a1 = a;
@@ -170,9 +177,9 @@ paramset rppd r3_cmc
     .sig_rsh  = res_stat_param.drsh_rppd;
     .sig_w    = res_stat_param.dw_rppd;
     .sig_l    = res_stat_param.dl_rppd;
-    .nsmm_rsh = res_mm.nsmm_rsh_rppd;
-    .nsmm_w   = res_mm.nsmm_w_rppd;
-    .nsmm_l   = res_mm.nsmm_l_rppd;
+    .nsmm_rsh = rsh_mm;
+    .nsmm_w   = w_mm;
+    .nsmm_l   = l_mm;
     .smm_rsh  = res_mm.drsh_mm_rppd;
     .smm_w    = res_mm.dw_mm_rppd;
     .smm_l    = res_mm.dl_mm_rppd;

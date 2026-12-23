@@ -53,12 +53,13 @@ paramset cmim_core sp_capacitor
     parameter real w = 7.0u;
     (* desc = "Enable mismatch" *)
     parameter integer mm_ok = 1 from [1:1];
-
     localparam real area_um = sqrt(l * w * 1e12);
+    (* type = "instance" *)
+    localparam real cap_carea_mm = $rdist_normal(1, 1, 0.01, "instance");
 
     .l = l;
     .w = w;
-    .scale = (1 + (cap_mm.cap_carea_mm - 1) / area_um);
+    .scale = (1 + (cap_carea_mm - 1) / area_um);
     .tnom = 27.0;
     .tc1 = 3.6E-6;
     .tc2 = 2E-9;

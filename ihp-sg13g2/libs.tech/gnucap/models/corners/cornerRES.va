@@ -145,29 +145,20 @@ module res_stat_param();
   localparam real dw_rppd = 0.01; // um of 1 Sigma
 endmodule
 
-(* desc = "Mismatch sigma parameters and random variables" *)
+(* desc = "Mismatch sigma parameters" *)
 module res_mm();
   // rsil
   localparam real drsh_mm_rsil  = 1.7; // local %um of 1 Sigma
   localparam real dl_mm_rsil = 0.006; // local um of 1 Sigma
   localparam real dw_mm_rsil = 0.006; // local um of 1 Sigma
-  localparam real nsmm_rsh_rsil = $rdist_normal(1, 0.0, 1.0, "instance");
-  localparam real nsmm_w_rsil   = $rdist_normal(2, 0.0, 1.0, "instance");
-  localparam real nsmm_l_rsil   = $rdist_normal(3, 0.0, 1.0, "instance");
   // rhigh
   localparam real drsh_mm_rhigh = 5.0; // local %um of 1 Sigma
   localparam real dl_mm_rhigh = 0.009; // local um of 1 Sigma
   localparam real dw_mm_rhigh = 0.009; // local um of 1 Sigma
-  localparam real nsmm_rsh_rhigh = $rdist_normal(4, 0.0, 1.0, "instance");
-  localparam real nsmm_w_rhigh   = $rdist_normal(5, 0.0, 1.0, "instance");
-  localparam real nsmm_l_rhigh   = $rdist_normal(6, 0.0, 1.0, "instance");
   // rppd
   localparam real drsh_mm_rppd = 2.0; // local %um of 1 Sigma
   localparam real dl_mm_rppd = 0.006; // local um of 1 Sigma
   localparam real dw_mm_rppd = 0.006; // local um of 1 Sigma
-  localparam real nsmm_rsh_rppd = $rdist_normal(7, 0.0, 1.0, "instance");
-  localparam real nsmm_w_rppd   = $rdist_normal(8, 0.0, 1.0, "instance");
-  localparam real nsmm_l_rppd   = $rdist_normal(9, 0.0, 1.0, "instance");
 endmodule
 
 // `endif
