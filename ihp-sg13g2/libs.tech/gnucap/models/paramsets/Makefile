@@ -5,9 +5,11 @@ OPENVAF = openvaf-r
 IHP_VERILOG_DIR = ../../../verilog-a
 
 MGFLAGS = -I $(shell gnucap-conf --includedir) -I . -I ..
+OPENVAF_FLAGS ?= -A macro_overwritten
 
 TARGET_DIR = ../../plugins/paramset
 OSDI_DIR = $(TARGET_DIR)
+OSDI_BUNDLE = ../../plugins/sg13g2.osdi
 
 TARGETS = \
 	resistor \
@@ -35,6 +37,7 @@ MODELS_sg13g2_moslv_rf = psp103
 MODELS_sg13g2_moshv = psp103
 MODELS_sg13g2_moshv_rf = psp103
 MODELS_sg13g2_hbt = vbic_1p3
+BUNDLE_MODELS = $(sort $(foreach target,$(TARGETS),$(MODELS_$(target))))
 
 # Default target
 # Keep objects for the top-level bundle.
@@ -51,6 +54,7 @@ $(TARGETS:%=dump-%): dump-%: %_paramset.dump.va
 # Build the native OpenVAF paramsets, individually or as a library.
 osdi: $(TARGETS:%=osdi-%)
 $(TARGETS:%=osdi-%): osdi-%: $(OSDI_DIR)/%_paramset.osdi
+osdi-bundle: $(OSDI_BUNDLE)
 
 # Apply family-specific include paths to both code generation and VA dumps.
 define PARAMSET_FLAGS
@@ -71,6 +75,11 @@ $(TARGETS:%=%_paramset.dump.va): %_paramset.dump.va: %.va
 
 $(TARGETS:%=$(OSDI_DIR)/%_paramset.osdi): $(OSDI_DIR)/%_paramset.osdi: %.va Makefile Makefile.deps | $(OSDI_DIR)
 	$(OPENVAF) $(OPENVAF_FLAGS) $(OSDI_INCLUDES) "$<" -o "$@"
+
+$(OSDI_BUNDLE): sg13g2_osdi.va Makefile Makefile.deps
+	@mkdir -p "$(@D)"
+	$(OPENVAF) $(OPENVAF_FLAGS) \
+	  $(addprefix -I $(IHP_VERILOG_DIR)/,$(BUNDLE_MODELS)) "$<" -o "$@"
 
 include Makefile.deps
 
@@ -95,6 +104,7 @@ clean:
 	rm -f $(TARGETS:%=$(TARGET_DIR)/%_paramset.cc)
 	rm -f $(TARGETS:%=$(TARGET_DIR)/%_paramset.o)
 	rm -f $(TARGETS:%=$(OSDI_DIR)/%_paramset.osdi)
+	rm -f $(OSDI_BUNDLE)
 	rm -f $(TARGETS:%=%_paramset.dump.va)
 
 # Help
@@ -107,9 +117,10 @@ help:
 	@echo "  <model>      - Build specific model plugin"
 	@echo "  dump-<model> - Dump model as Verilog-A module"
 	@echo "  osdi         - Build all OSDI paramset plugins directly from source"
+	@echo "  osdi-bundle  - Build all OSDI paramsets into one sg13g2.osdi file"
 	@echo "  osdi-<model> - Build one OSDI paramset plugin directly from source"
 	@echo ""
 	@echo "Models:"
 	@for target in $(TARGETS); do echo "  $$target"; done
 
-.PHONY: clean all osdi $(TARGETS) $(TARGETS:%=dump-%) $(TARGETS:%=osdi-%) help
+.PHONY: clean all osdi osdi-bundle $(TARGETS) $(TARGETS:%=dump-%) $(TARGETS:%=osdi-%) help

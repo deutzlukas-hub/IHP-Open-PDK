@@ -61,3 +61,10 @@ $(TARGET_DIR)/sg13g2_hbt_paramset.cc sg13g2_hbt_paramset.dump.va $(OSDI_DIR)/sg1
 
 $(OSDI_DIR)/diode_paramset.osdi: \
 	../spice/sp_diode.va $(DIODE_PARAMSETS)
+
+$(OSDI_BUNDLE): $(wildcard ../corners/*_osdi.va) \
+	../spice/sp_resistor.va ../spice/sp_capacitor.va ../spice/sp_diode.va ../spice/sp_bjt.va \
+	sg13g2_dschottky_nbl1.va sg13g2_svaricaphv.va \
+	$(RES_PARAMSETS) $(CAPACITOR_PARAMSETS) $(DIODE_PARAMSETS) $(HBT_PARAMSETS) \
+	$(MOSCAP_PARAMSETS) $(MOSLV_PARAMSETS) $(MOSLV_RF_PARAMSETS) $(MOSHV_PARAMSETS) $(MOSHV_RF_PARAMSETS) \
+	$(foreach model,$(BUNDLE_MODELS),$(call VA_SOURCES,$(IHP_VERILOG_DIR)/$(model)))

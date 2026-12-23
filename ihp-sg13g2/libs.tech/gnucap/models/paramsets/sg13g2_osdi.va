@@ -1,0 +1,76 @@
+// Copyright 2026 IHP PDK Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// OpenVAF entry point for the SG13G2 OSDI bundle.
+`include "../corners/cornerRES_osdi.va"
+`include "../corners/cornerCAP_osdi.va"
+`include "../corners/cornerDIO_osdi.va"
+`include "../corners/cornerMOSCAP_osdi.va"
+`include "../corners/cornerMOSlv_osdi.va"
+`include "../corners/cornerMOShv_osdi.va"
+`include "../corners/cornerHBT_osdi.va"
+
+// Resistors
+`include "r3_cmc.va"
+`include "../spice/sp_resistor.va"
+`include "resistor_parasitics.va"
+`include "resistor_rsil.va"
+`include "resistor_rhigh.va"
+`include "resistor_rppd.va"
+
+// Capacitors
+`include "../spice/sp_capacitor.va"
+`include "cap_cmomi.va"
+`include "cap_cmomf.va"
+`include "capacitor_cparasitic.va"
+`include "capacitor_cmim_core.va"
+`include "capacitor_cmomi.va"
+`include "capacitor_cmomf.va"
+
+// Diodes and Schottky parasitics
+`include "../spice/sp_diode.va"
+`include "../spice/sp_bjt.va"
+`include "diode_dantenna.va"
+`include "diode_dpantenna.va"
+`include "diode_isolbox_ddnwpsub.va"
+`include "diode_isolbox_dpwdnw.va"
+`include "diode_esd.va"
+`include "diode_dubsw.va"
+`include "sg13g2_dschottky_nbl1.va"
+
+// SVaricap keeps its paramset declarations and model include in one file.
+`include "sg13g2_svaricaphv.va"
+
+// PSP bases are shared by the MOS families. Include QS before NQS.
+`include "psp103.va"
+`include "psp103_nqs.va"
+
+`include "sg13g2_moscap_nmos.va"
+`include "sg13g2_moscap_pmos.va"
+`include "sg13g2_moslv_nmos.va"
+`include "sg13g2_moslv_pmos.va"
+`include "sg13g2_moslv_nmoscl.va"
+`include "sg13g2_moslv_rf_nmos.va"
+`include "sg13g2_moslv_rf_pmos.va"
+`include "sg13g2_moslv_rf_nmoscl.va"
+`include "sg13g2_moshv_nmos.va"
+`include "sg13g2_moshv_pmos.va"
+`include "sg13g2_moshv_rf_nmos.va"
+`include "sg13g2_moshv_rf_pmos.va"
+
+// HBTs
+`include "vbic_1p3.va"
+`include "sg13g2_hbt_npn13G2.va"
+`include "sg13g2_hbt_npn13G2l.va"
+`include "sg13g2_hbt_npn13G2v.va"

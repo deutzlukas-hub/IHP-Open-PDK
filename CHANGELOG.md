@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 #### Tools / Infrastructure
 - SG13G2 Gnucap: add the `load_osdi` plugin for OSDI 0.4 and 0.5 models.
+- SG13G2 Gnucap: add an `osdi-bundle` target that builds all model
+  paramsets into one `sg13g2.osdi` library.
 - Regression test for `sprintf` utility function ([#1120](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1120))
 - gnucap: statistics reporting ([#998](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/998))
 - SG13G2 and SG13CMOS5L Gnucap: expose per-device paramset inputs as OSDI
