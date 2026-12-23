@@ -35,6 +35,7 @@
 #include <c_comand.h>
 #include <d_dot.h>
 #include <globals.h>
+#include <m_random.h>
 #include <limits>
 #include <sys/stat.h>
 #include "osdi_0_5.h"
@@ -77,6 +78,64 @@ const uint32_t DC_FLAGS = ANALYSIS_DC | ANALYSIS_STATIC | CALC_OP | ENABLE_LIM |
 const uint32_t TRAN_FLAGS = ANALYSIS_TRAN | CALC_OP | ENABLE_LIM |
                             CALC_RESIST_JACOBIAN | CALC_RESIST_RESIDUAL | CALC_RESIST_LIM_RHS |
                             CALC_REACT_JACOBIAN | CALC_REACT_RESIDUAL | CALC_REACT_LIM_RHS;
+/*--------------------------------------------------------------------------*/
+// OpenVAF's optional setup-only extension (osdi_random.h).
+constexpr uint32_t OSDI_RANDOM_MODE_INSTANCE = 1;
+struct OsdiRandomTable {
+  double (*uniform)(int32_t seed, double start, double end, uint32_t mode);
+  double (*normal)(int32_t seed, double mean, double deviation, uint32_t mode);
+  double (*exponential)(int32_t seed, double mean, uint32_t mode);
+  double (*poisson)(int32_t seed, double mean, uint32_t mode);
+  double (*chi_square)(int32_t seed, double degrees, uint32_t mode);
+  double (*student_t)(int32_t seed, double degrees, uint32_t mode);
+  double (*erlang)(int32_t seed, double stages, double mean, uint32_t mode);
+};
+/*--------------------------------------------------------------------------*/
+class OSDI_RANDOM_SCOPE;
+thread_local OSDI_RANDOM_SCOPE* osdi_random_scope = nullptr;
+
+class OSDI_RANDOM_SCOPE {
+  OSDI_RANDOM_SCOPE* const _previous;
+public:
+  CARD const* const instance;
+  int32_t const trial{OPT::rndseed};
+  bool sampled{false};
+
+  explicit OSDI_RANDOM_SCOPE(CARD const* instance)
+    : _previous(osdi_random_scope), instance(instance)
+  {
+    osdi_random_scope = this;
+  }
+  ~OSDI_RANDOM_SCOPE() { osdi_random_scope = _previous; }
+};
+/*--------------------------------------------------------------------------*/
+extern "C" double osdi_rdist_normal(int32_t seed, double mean, double deviation,
+                                    uint32_t mode) noexcept
+{
+  assert(osdi_random_scope);
+  osdi_random_scope->sampled = true;
+  uint32_t const trial = static_cast<uint32_t>(osdi_random_scope->trial);
+  uint32_t sample_seed = static_cast<uint32_t>(seed) + trial;
+  if (mode == OSDI_RANDOM_MODE_INSTANCE && osdi_random_scope->instance) {
+    // Hash the hierarchical instance name and the two seeds so repeated
+    // setup in a trial gives the same draw, independent of setup order.
+    constexpr uint64_t fnv_prime = 1099511628211ULL;
+    uint64_t key = 14695981039346656037ULL;
+    for (auto* card = osdi_random_scope->instance; card; card = card->owner()) {
+      for (unsigned char ch : card->short_label()) {
+        key = (key ^ ch) * fnv_prime;
+      }
+      key *= fnv_prime; // Separate labels with a zero byte.
+    }
+    key ^= (static_cast<uint64_t>(static_cast<uint32_t>(seed)) << 32) | trial;
+    // Mix adjacent seeds before narrowing to the Gnucap generator's state.
+    key = (key ^ (key >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    key = (key ^ (key >> 27)) * 0x94d049bb133111ebULL;
+    sample_seed = static_cast<uint32_t>(key ^ (key >> 31));
+  }
+  int32_t state = static_cast<int32_t>(sample_seed);
+  return rdist::normal(state, mean, deviation);
+}
 /*--------------------------------------------------------------------------*/
 // String Wrapper class to access proteced _data member
 // Used to push string params into OSDI, while Gnucap retains ownership
@@ -381,6 +440,7 @@ private:
   // OSDI model starage populated during setup_model()
   void* _osdi_model{nullptr};
   bool _model_initialized{false}; // BUG
+  int32_t _model_random_trial{0};
   SIM_PARAS _sim_paras;
   // Populated by setup_model()
   // Contains a list of errors that occurred while checking the model parameters
@@ -492,6 +552,9 @@ int COMMON_OSDI::compare(const COMMON& other) const
   }else if (_model_initialized != other_osdi->_model_initialized) {
     // BUG. initialisation state does not belong here.
     return _model_initialized ? 1 : -1;
+  }else if (_model_random_trial != other_osdi->_model_random_trial) {
+    // A cached model from another trial contains different random defaults.
+    return _model_random_trial < other_osdi->_model_random_trial ? -1 : 1;
   }else if(_model_initialized) {
    return _sim_paras.compare(other_osdi->_sim_paras);
   }else{
@@ -555,12 +618,14 @@ void COMMON_OSDI::setup_model()
   _osdi_init_info = {};
   OsdiSimParas inputs = _sim_paras.as_osdi_sim_paras();
 
+  OSDI_RANDOM_SCOPE random_scope(nullptr);
   _osdi_descriptor->setup_model(
     _osdi_handle,
     _osdi_model,
     &inputs,
     &_osdi_init_info
     );
+  _model_random_trial = random_scope.sampled ? random_scope.trial : 0;
   _model_initialized = true;
 }
 /*--------------------------------------------------------------------------*/
@@ -992,6 +1057,7 @@ void DEV_OSDI::precalc()
   _osdi_init_info = {}; // Clear before setup
   OsdiSimParas inputs = sim_paras.as_osdi_sim_paras();
 
+  OSDI_RANDOM_SCOPE random_scope(this);
   desc->setup_instance(
     c->osdi_handle(),
     _osdi_instance,
@@ -1788,6 +1854,7 @@ private:
   bool setup_osdi_file(CS& cmd, void* handle, std::string const& file_name);
   void check_osdi_version(CS& cmd, void* Handle, std::string const& Path);
   bool init_osdi_limits(CS& cmd, void* Handle, std::string const& Path);
+  bool init_osdi_random(CS& cmd, void* Handle, std::string const& Path);
   bool register_osdi_devices(CS& cmd, void* Handle, std::string const& Path);
   std::vector<OsdiDescriptor*> extract_descriptor_vector(void* Handle);
   //--------------------------------------------------------------------
@@ -1917,6 +1984,7 @@ bool CMD_OSDI::setup_osdi_file(
   try {
     check_osdi_version(cmd, handle, file_name);
     bool success = init_osdi_limits(cmd, handle, file_name);
+    success = success && init_osdi_random(cmd, handle, file_name);
     success = success && register_osdi_devices(cmd, handle, file_name);
     if (success) {
       init_osdi_log(handle);
@@ -1951,6 +2019,21 @@ void CMD_OSDI::check_osdi_version(CS& cmd, void* Handle, std::string const& Path
     throw Exception_CS("OSDI descriptor too small in '" + Path + "'", cmd);
   }else{
   }
+}
+/*--------------------------------------------------------------------------*/
+bool CMD_OSDI::init_osdi_random(CS& cmd, void* Handle, std::string const& Path)
+{
+  auto* table = static_cast<OsdiRandomTable*>(dlsym(Handle, "OSDI_RANDOM_TABLE"));
+  auto* size = static_cast<uint32_t const*>(dlsym(Handle, "OSDI_RANDOM_TABLE_SIZE"));
+  if (!table && !size) {
+    return true;
+  }
+  if (!table || !size || *size < sizeof(OsdiRandomTable)) {
+    cmd.warn(bDANGER, cmd.cursor(), "invalid OSDI random table in '" + Path + "'");
+    return false;
+  }
+  table->normal = osdi_rdist_normal;
+  return true;
 }
 /*--------------------------------------------------------------------------*/
 bool CMD_OSDI::init_osdi_limits(CS& cmd, void* Handle, std::string const& Path)
@@ -2096,9 +2179,11 @@ extern "C" void CMD_OSDI::gnucap_osdi_log(void*, char* msg, uint32_t lvl)
   }else{
   }
   error(badness, message);
-  // If an LOG_FMT_ERR occured, OSDI may have passed a string literal preset
-  // Do not free it; only successfully formatted messages are ours to free.
-  if (!format_error) {
+  // OpenVAF's random setup errors pass a string literal without LOG_FMT_ERR.
+  Dl_info message_storage;
+  bool const static_message = msg && (lvl & LOG_LVL_MASK) == LOG_LVL_FATAL
+                              && dladdr(msg, &message_storage);
+  if (!format_error && !static_message) {
     std::free(msg);
   }else{ untested();
   }
